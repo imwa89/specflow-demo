@@ -1,0 +1,336 @@
+
+/* SpecFlow 1.8 — internal project readiness and approvals. Presentation only.
+   Status text and whether evidence is manual or computed come from the model/UI.
+   No CSS-only green check implies certification, acceptance or signature. */
+#control-workspace,.project-control,.control-dashboard,.control-dialog {
+  --pc-neutral:#4e6258; --pc-neutral-bg:#f0f4f0; --pc-neutral-line:#d8e2d9;
+  --pc-teal:#1f6050; --pc-teal-bg:#e7f3ed; --pc-teal-line:#bcd8c8;
+  --pc-blue:#285e82; --pc-blue-bg:#e9f2f8; --pc-blue-line:#c4dbe9;
+  --pc-amber:#80510b; --pc-amber-bg:#fff3d9; --pc-amber-line:#e9d39f;
+  --pc-red:#933a34; --pc-red-bg:#faeeec; --pc-red-line:#e5c4bf;
+}
+
+/* The whole view stacks vertically; only collections of like cards use grids. */
+:is(.project-control,.control-dashboard) {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  gap:.95rem;
+  margin:.85rem 0 1.05rem;
+  color:var(--ink);
+}
+:is(.project-control,.control-dashboard)>*{min-width:0;max-width:100%;width:100%;margin:0}
+:is(.project-control,.control-dashboard)>.panel+.panel {margin:0}
+:is(.project-control,.control-dashboard) .panel-head {gap:.6rem 1rem;align-items:flex-start}
+:is(.project-control,.control-dashboard) .panel-head > *{min-width:0;max-width:100%;overflow-wrap:anywhere}
+:is(.project-control,.control-dashboard) h2 {font-size:clamp(1.13rem,1.65vw,1.42rem)}
+:is(.project-control,.control-dashboard) h3 {font-size:1.04rem;line-height:1.32}
+:is(.project-control,.control-dashboard,.control-dialog) :is(p,small,h2,h3,h4,label,strong,b,span){overflow-wrap:anywhere}
+:is(.project-control,.control-dashboard,.control-dialog) :is(button,input,select,textarea):focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+:is(.project-control,.control-dashboard) .muted, .control-dialog .muted {font-size:.875rem;line-height:1.45}
+
+/* Project selector and role-related actions stay compact and wrap safely. */
+.control-toolbar {
+  display:flex;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:.66rem .8rem;
+  padding:.78rem .93rem;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--surface);
+  box-shadow:var(--shadow);
+  min-width:0;
+}
+.control-toolbar > *{min-width:0;max-width:100%}
+.control-toolbar > :is(.field,.control-project){flex:1 1 17rem;min-width:min(100%,12rem)}
+.control-toolbar>.control-actions {flex:0 1 auto}
+.control-toolbar>.form-grid {flex:1 1 27rem;margin:0}
+.control-toolbar > :is(p,.muted,.note) {flex-basis:100%;margin:0;line-height:1.45;font-size:.875rem}
+.control-toolbar :is(input,select) {max-width:100%;min-width:0}
+.control-project {min-width:0;max-width:100%}
+.control-project :is(strong,b,h3){display:block;font-weight:690;font-size:1.04rem;line-height:1.4}
+.control-project small{display:block;color:var(--muted);margin-top:.1rem;line-height:1.4}
+
+/* Summary is a full-width panel with nested metrics; support a text-only note. */
+.control-summary {min-width:0;max-width:100%;font-variant-numeric:tabular-nums}
+.control-summary:not(.panel):is(div,section) {
+  padding:.85rem 1rem;
+  border:1px solid var(--line);
+  background:var(--surface);
+  border-radius:10px;
+  box-shadow:var(--shadow);
+}
+.control-summary > .panel-head{margin-bottom:.75rem}
+.control-summary p {font-size:.875rem;line-height:1.43}
+.control-summary > p + p {margin-top:.42rem}
+.control-metrics,.control-summary > :is(.cards,.control-metric-grid) {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));
+  gap:.62rem;
+  width:100%;
+  min-width:0;
+  margin:.6rem 0 0;
+}
+:is(.control-metrics,.control-metric-grid) > *, .control-summary > .cards > * {
+  min-width:0;max-width:100%;margin:0;
+  padding:.73rem .85rem;
+  border:1px solid var(--pc-neutral-line);
+  background:#f7faf6;
+  border-radius:8px;
+}
+:is(.control-metrics,.control-metric-grid) > .metric, .control-summary > .cards > .metric {background:white}
+:is(.control-metrics,.control-metric-grid) :is(.metric-value,.control-value), .control-summary > .cards .metric-value {
+  font-size:clamp(1.25rem,2.1vw,1.72rem);font-weight:710;line-height:1.2;letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;display:block;overflow-wrap:anywhere;
+}
+.control-summary :is(.control-progress,progress){width:100%;max-width:100%;height:.65rem;accent-color:var(--accent);border-radius:8px}
+.control-summary progress {overflow:hidden;appearance:none;border:0;background:#e6ede7}
+.control-summary progress::-webkit-progress-bar {background:#e6ede7;border-radius:8px}
+.control-summary progress::-webkit-progress-value {background:#358b71;border-radius:8px}
+.control-summary progress::-moz-progress-bar {background:#358b71;border-radius:8px}
+.control-summary :is(.control-progress-label,.control-progress-caption){display:flex;align-items:baseline;justify-content:space-between;gap:.45rem;flex-wrap:wrap;font-size:.875rem;line-height:1.4}
+.control-summary .control-progress-label strong{font-size:1.05rem;color:#255744}
+
+/* The roadmap is ordered and has a lightweight vertical rhythm. The native
+   ordered-list marker (when present) is left intact; visible numbering is UI-owned. */
+:is(.control-milestones,.control-checklist,.control-roadmap) {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  gap:.65rem;
+  padding:0;
+  margin:.66rem 0 0;
+}
+:is(ul,ol):is(.control-milestones,.control-checklist,.control-roadmap) {list-style:none;padding-inline-start:0}
+:is(.control-milestones,.control-checklist,.control-roadmap)>*{min-width:0;max-width:100%;margin:0}
+:is(.control-milestone,.control-item,.control-stage) {
+  display:flex;flex-direction:column;align-items:stretch;
+  gap:.48rem;
+  padding:.78rem .9rem;
+  border:1px solid #dce5dc;
+  border-left:3px solid #aebeb2;
+  border-radius:9px;
+  min-width:0;max-width:100%;
+  background:var(--surface);
+  box-shadow:0 2px 6px #25483407;
+  color:var(--ink);
+  margin:0;
+}
+:is(.control-milestone,.control-item,.control-stage).panel {padding:.78rem .9rem;margin:0}
+:is(.control-milestone,.control-item,.control-stage)>*{min-width:0;max-width:100%}
+:is(.control-milestone,.control-item,.control-stage)>:is(.panel-head,.control-stage-head,.control-item-head,.control-milestone-head) {
+  display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;
+  gap:.39rem .7rem;margin:0;
+}
+:is(.control-stage-head,.control-item-head,.control-milestone-head)>*{min-width:0;max-width:100%}
+:is(.control-stage-head,.control-item-head,.control-milestone-head)>:first-child {flex:1 1 14rem;min-width:0}
+:is(.control-milestone,.control-item,.control-stage) :is(h3,h4,.control-title) {
+  font-size:1.03rem;font-weight:690;line-height:1.35;overflow-wrap:anywhere;
+}
+:is(.control-milestone,.control-item,.control-stage) > p {font-size:.875rem;line-height:1.45;margin:0;overflow-wrap:anywhere}
+:is(.control-milestone,.control-item,.control-stage) > .muted {margin:0}
+:is(.control-milestone,.control-item,.control-stage) :is(.control-meta,.control-item-meta,.control-milestone-meta,.control-stage-meta) {
+  display:flex;align-items:center;flex-wrap:wrap;gap:.36rem .62rem;
+  font-size:.8125rem;color:var(--muted);line-height:1.4;min-width:0;max-width:100%;
+}
+:is(.control-milestone,.control-item,.control-stage)>:is(.control-status,.control-source,.control-deadline) {align-self:flex-start}
+:is(.control-milestone,.control-item,.control-stage) :is(.control-note,.control-description,.control-evidence) {
+  border-top:1px solid #e8eee8;padding-top:.45rem;font-size:.875rem;line-height:1.45;color:#415a50;
+}
+:is(.control-milestone,.control-item,.control-stage):is([data-status=done],[data-status=completed],[data-status=ready],[data-status=approved]) {border-left-color:#69a68b}
+:is(.control-milestone,.control-item,.control-stage):is([data-status=in_progress],[data-status=active]) {border-left-color:#82aac5}
+:is(.control-milestone,.control-item,.control-stage):is([data-status=blocked],[data-status=overdue],[data-overdue=true],.overdue) {border-left-color:#c99547}
+.control-milestone:is([data-status=not_applicable],[data-status=skipped],[data-status=na]) {background:#f8faf7;border-left-color:#c5d0c5}
+:is(.control-milestone,.control-item,.control-stage) :is(.control-index,.control-step-number) {
+  display:inline-grid;place-items:center;flex:0 0 2rem;width:2rem;height:2rem;border:1px solid #d7e3da;border-radius:8px;
+  background:#f0f6f1;color:#3e6c58;font-variant-numeric:tabular-nums;font-weight:680;line-height:1;
+}
+.control-checklist label:has(input[type=checkbox]) {display:flex;align-items:flex-start;gap:.55rem;line-height:1.45;cursor:pointer}
+.control-checklist label:has(input[type=checkbox]) input {flex:none;margin:.18rem 0 0}
+.control-checklist :is(input[type=checkbox],input[type=radio]):disabled{cursor:not-allowed}
+
+/* Independent labels: source tells how a result was obtained, status tells
+   what the result is. Color only complements the literal text. */
+:is(.control-status,.control-source,.control-deadline,.control-approval-status,.control-role,.control-scope) {
+  display:inline-flex;align-items:center;gap:.29rem;
+  width:fit-content;max-width:100%;
+  border:1px solid var(--pc-neutral-line);background:var(--pc-neutral-bg);color:var(--pc-neutral);
+  padding:.21rem .49rem;border-radius:999px;
+  font-size:.8125rem;font-weight:650;line-height:1.38;
+  white-space:normal;overflow-wrap:anywhere;vertical-align:middle;
+}
+:is(.control-status,.control-approval-status):is([data-status=done],[data-status=complete],[data-status=completed],[data-status=ready],[data-status=approved],[data-status=accepted],[data-status=passed],[data-status=ok],.done,.approved) {
+  color:var(--pc-teal);background:var(--pc-teal-bg);border-color:var(--pc-teal-line);
+}
+:is(.control-status,.control-approval-status):is([data-status=in_progress],[data-status=active],[data-status=submitted],[data-status=review],[data-status=in_review],[data-status=progress],.in-progress) {
+  color:var(--pc-blue);background:var(--pc-blue-bg);border-color:var(--pc-blue-line);
+}
+:is(.control-status,.control-approval-status):is([data-status=pending],[data-status=waiting],[data-status=blocked],[data-status=stale],[data-status=outdated],[data-status=needs_review],[data-status=warning],[data-status=overdue],.stale,.overdue) {
+  color:var(--pc-amber);background:var(--pc-amber-bg);border-color:var(--pc-amber-line);
+}
+:is(.control-status,.control-approval-status):is([data-status=rework],[data-status=rejected],[data-status=failed],[data-status=error],[data-status=changes_requested],.rework,.rejected){
+  color:var(--pc-red);background:var(--pc-red-bg);border-color:var(--pc-red-line);
+}
+:is(.control-status,.control-approval-status):is([data-status=todo],[data-status=not_started],[data-status=draft],[data-status=none],[data-status=not_applicable],[data-status=skipped],[data-status=na],[data-status=unknown],[data-status=cancelled]) {
+  color:var(--pc-neutral);background:var(--pc-neutral-bg);border-color:var(--pc-neutral-line);
+}
+.control-source {color:#456158;background:#f3f6f3;border-color:#dbe5dc;font-weight:550;border-radius:6px}
+.control-source:is([data-source=manual],.manual){color:#785117;background:#fff9e9;border-color:#ebddbe}
+.control-source:is([data-source=actual],[data-source=computed],[data-source=automatic],[data-source=system],.actual,.computed){color:#285d75;background:#eef6fa;border-color:#cee0e9}
+.control-source:is([data-source=unknown],[data-source=unavailable],.unknown){color:#53665e;background:#f1f3f0;border-color:#dce4db}
+.control-deadline {background:#fff;border-color:#dce5dc;color:#496358;border-radius:6px;font-weight:550;font-variant-numeric:tabular-nums}
+.control-deadline:is([data-overdue=true],[data-status=overdue],.overdue) {color:var(--pc-red);background:var(--pc-red-bg);border-color:var(--pc-red-line);font-weight:680}
+.control-deadline:is([data-status=today],.today){color:var(--pc-amber);background:var(--pc-amber-bg);border-color:var(--pc-amber-line)}
+
+/* Evidence cards can never squeeze into the timeline or approval. */
+.control-signals {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));align-items:stretch;gap:.65rem;width:100%;min-width:0;max-width:100%;margin:.6rem 0 0}
+.control-signals>*{min-width:0;max-width:100%;margin:0}
+.control-signals>:not(.control-signal):not(.panel){grid-column:1/-1}
+.control-signal {
+  display:flex;flex-direction:column;align-items:flex-start;gap:.35rem;
+  padding:.76rem .86rem;border:1px solid #dce5dc;border-radius:9px;background:#fcfdfb;
+  color:var(--ink);min-width:0;max-width:100%;
+}
+.control-signal.panel{padding:.76rem .86rem;margin:0}
+.control-signal>*{min-width:0;max-width:100%}
+.control-signal :is(h3,h4,.control-signal-title){font-size:.95rem;font-weight:690;line-height:1.35}
+.control-signal .control-signal-value {font-size:clamp(1.2rem,2vw,1.54rem);font-weight:690;letter-spacing:-.025em;line-height:1.25;font-variant-numeric:tabular-nums;color:#264c3c}
+.control-signal :is(p,small,.muted) {font-size:.8125rem;line-height:1.43;overflow-wrap:anywhere}
+.control-signal:is([data-status=warning],[data-status=overdue],[data-tone=warning]){border-color:var(--pc-amber-line);border-top:3px solid #c39647;background:#fffdf6}
+.control-signal:is([data-status=blocked],[data-status=error],[data-tone=error]){border-color:var(--pc-red-line);border-top:3px solid #c7938d;background:#fdf8f6}
+.control-signal:is([data-status=ready],[data-status=ok],[data-tone=success]){border-top:3px solid #75aa91}
+
+/* Internal approval, including a stale revision warning and visible history.
+   Approved is not a document signature, readiness certification or permission. */
+.control-approval {min-width:0;max-width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:.88rem 1rem;box-shadow:var(--shadow)}
+.control-approval.panel {margin:0}
+.control-approval > *{min-width:0;max-width:100%;margin-top:0}
+.control-approval > * + *{margin-top:.58rem}
+.control-approval > .panel-head{margin:0 0 .65rem}
+.control-approval > .control-actions{justify-content:flex-start}
+.control-approval:is([data-status=pending],[data-status=submitted],[data-status=review],[data-status=in_review]){border-left:3px solid #84aec7}
+.control-approval:is([data-status=approved],[data-status=accepted]){border-left:3px solid #6caa91}
+.control-approval:is([data-status=rework],[data-status=changes_requested],[data-status=rejected]){border-left:3px solid #bd7d73}
+.control-approval:is([data-status=stale],[data-status=outdated],.stale){background:#fffdf6;border-color:var(--pc-amber-line);border-left:3px solid #c99a45}
+.control-approval :is(.control-revision,.control-approval-revision) {
+  padding:.43rem .63rem;background:#f5f8f4;border:1px solid #dfe7df;border-radius:7px;
+  color:#496457;font-size:.875rem;line-height:1.45;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+:is(.control-revision,.control-approval-revision):is([data-stale=true],.stale){color:var(--pc-amber);background:var(--pc-amber-bg);border-color:var(--pc-amber-line)}
+.control-approval :is(.control-approval-summary,.control-approval-meta) {display:flex;flex-wrap:wrap;align-items:center;gap:.44rem .7rem;font-size:.875rem;min-width:0}
+.control-approval :is(.control-approval-summary,.control-approval-meta)>*{min-width:0;max-width:100%}
+.control-approval :is(.control-approval-history,.control-history) {display:flex;flex-direction:column;gap:.5rem;padding:0;list-style:none;margin:.65rem 0 0;min-width:0}
+.control-approval :is(.control-approval-event,.control-history-entry,.control-history-row) {
+  display:flex;flex-wrap:wrap;align-items:flex-start;gap:.37rem .65rem;padding:.54rem .63rem;border:1px solid #e3e9e2;border-radius:7px;
+  background:#f9fbf8;font-size:.875rem;line-height:1.45;min-width:0;max-width:100%;
+}
+:is(.control-history-entry,.control-history-row,.control-approval-event)>*{min-width:0;max-width:100%}
+.control-approval :is(.control-history-entry,.control-history-row,.control-approval-event)>p{flex-basis:100%;overflow-wrap:anywhere}
+.control-approval details {border-top:1px solid var(--line);padding-top:.6rem}
+.control-approval summary {color:#245e4b;font-size:.9rem;font-weight:660;cursor:pointer;line-height:1.45}
+
+/* Plain-language caveats and empty states, never hidden on mobile. */
+.control-warning,.control-stale,.control-notice,.control-empty {
+  display:block;
+  width:100%;min-width:0;max-width:100%;
+  margin:0;padding:.66rem .81rem;border:1px solid var(--pc-amber-line);border-radius:8px;
+  background:var(--pc-amber-bg);color:var(--pc-amber);font-size:.875rem;line-height:1.5;overflow-wrap:anywhere;
+}
+.control-warning:is([data-kind=error],[data-tone=danger],.error),.control-notice:is([data-kind=error],.error){background:var(--pc-red-bg);border-color:var(--pc-red-line);color:var(--pc-red)}
+.control-notice:is([data-kind=success],[data-tone=success],.success){background:var(--pc-teal-bg);border-color:var(--pc-teal-line);color:var(--pc-teal)}
+.control-notice:is([data-kind=info],[data-tone=info],.info),.control-warning:is([data-kind=info],[data-tone=info],.info) {background:var(--pc-blue-bg);border-color:var(--pc-blue-line);color:var(--pc-blue)}
+.control-empty{background:#f7faf6;border-style:dashed;border-color:#d5e0d6;color:#53675d;padding:1.05rem;text-align:left}
+:is(.control-warning,.control-stale,.control-notice,.control-empty)>p+p {margin-top:.34rem}
+.control-actions {display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:.42rem .5rem;min-width:0;max-width:100%;margin:0}
+.control-actions>*{min-width:0;max-width:100%}
+.control-actions .btn {min-height:36px;font-size:.875rem;padding:.4rem .67rem;white-space:normal}
+.control-actions .btn.primary {font-weight:650}
+.control-actions .btn:disabled{cursor:not-allowed}
+
+/* The UI may use native dialog or a custom modal wrapper; both scroll inside. */
+dialog.control-dialog[open],.control-dialog.modal:not(dialog)>:is(.panel,.modal-box,.dialog,form) {
+  width:min(calc(100vw - 2rem),690px);max-width:100%;max-height:88vh;max-height:88dvh;overflow:auto;
+  padding:clamp(.9rem,2vw,1.25rem);overscroll-behavior:contain;
+}
+.control-dialog :is(.panel-head,.control-dialog-head){align-items:flex-start;margin-bottom:.75rem;gap:.6rem;flex-wrap:wrap}
+.control-dialog :is(.form-grid,.control-form){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:.75rem 0}
+.control-dialog :is(.field,.form-grid,.control-form) > * {min-width:0;max-width:100%}
+.control-dialog :is(.control-dialog-body,.control-fields){min-width:0;max-width:100%;line-height:1.45}
+.control-dialog .field.wide,.control-dialog .full-span{grid-column:1/-1}
+.control-dialog textarea {min-height:88px}
+.control-dialog .control-actions {padding-top:.68rem;margin-top:.85rem;border-top:1px solid var(--line);justify-content:flex-end}
+.control-dialog .control-warning{margin-top:.6rem}
+.control-dialog .control-actions .btn{min-height:39px}
+:is(.project-control,.control-dashboard) .table-wrap {width:100%;max-width:100%;min-width:0;overflow:auto}
+:is(.project-control,.control-dashboard) .table-wrap table {min-width:560px;line-height:1.45}
+:is(.project-control,.control-dashboard) :is(td,th){vertical-align:top}
+:is(.project-control,.control-dashboard) td {overflow-wrap:anywhere}
+:is(.project-control,.control-dashboard) td .btn{min-height:33px;padding:.32rem .55rem}
+
+@media screen and (min-width:950px) {
+  :is(.control-milestone,.control-item,.control-stage){padding:.86rem .98rem}
+  :is(.control-milestones,.control-checklist,.control-roadmap){gap:.58rem}
+  :is(.control-milestone,.control-item,.control-stage)>:is(.control-actions,.actions){margin-top:.1rem}
+}
+@media (max-width:680px) {
+  :is(.project-control,.control-dashboard){gap:.78rem}
+  .control-toolbar {padding:.7rem .75rem;gap:.58rem}
+  .control-summary:not(.panel):is(div,section),.control-approval{padding:.78rem .83rem}
+  :is(.control-milestone,.control-item,.control-stage),:is(.control-milestone,.control-item,.control-stage).panel {padding:.7rem .76rem;gap:.4rem}
+  .control-metrics,.control-summary > :is(.cards,.control-metric-grid) {grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:.5rem}
+  .control-signals {grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:.5rem}
+  .control-signal{padding:.66rem .74rem}
+  .control-actions .btn{min-height:39px}
+  .control-dialog :is(.form-grid,.control-form){grid-template-columns:1fr}
+}
+@media (max-width:425px) {
+  .control-toolbar>.field,.control-toolbar>.control-project,.control-toolbar>.control-actions{flex-basis:100%}
+  .control-toolbar>.control-actions .btn{flex:1 1 auto}
+  .control-signals{grid-template-columns:1fr}
+  .control-actions .btn{flex:1 1 min(100%,105px);min-height:40px}
+  .control-dialog .control-actions .btn{flex:1 1 min(100%,115px)}
+  dialog.control-dialog[open],.control-dialog.modal:not(dialog)>:is(.panel,.modal-box,.dialog,form){width:min(calc(100vw - 1rem),690px);max-height:91dvh;padding:.82rem}
+}
+@media (prefers-reduced-motion:reduce){:is(.project-control,.control-dashboard,.control-dialog) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print {
+  /* Readiness checklist and internal deliberations are not the customer quote. */
+  :is(.project-control,.control-dashboard,.control-dialog){display:none!important}
+}
+
+/* Match 1.8's actual DOM: the roadmap is a panel, the progress summary sits
+   inside it, and the approval dialogs use direct programmatic label fields. */
+.project-control > .control-roadmap.panel {padding:clamp(.85rem,1.7vw,1.3rem);margin:0;gap:.65rem}
+.project-control > .control-roadmap.panel > .panel-head {margin:0}
+.project-control > .control-roadmap.panel > .control-summary {display:flex;flex-direction:column;align-items:stretch;gap:.42rem;padding:.72rem .8rem;margin:0;background:#f7faf6;box-shadow:none}
+.project-control > .control-roadmap.panel > .control-milestones {margin:0}
+.project-control > .control-project.panel>*+* {margin-top:.48rem}
+.project-control > .control-project.panel > small {margin-top:.28rem}
+.project-control > p.control-source {display:block;width:100%;border-radius:8px;padding:.64rem .8rem;font-size:.875rem;line-height:1.48}
+.control-stage-head>.control-status:first-child {flex:0 1 auto;min-width:0}
+.control-milestone:has(> .control-stage-head .control-status[data-status=done]) {border-left-color:#69a68b}
+.control-milestone:has(> .control-stage-head .control-status[data-status=in_progress]) {border-left-color:#82aac5}
+.control-milestone:has(> .control-stage-head .control-status[data-status=blocked]),.control-milestone:has(.control-deadline[data-overdue=true]) {border-left-color:#c99547}
+.control-comment {padding-top:.4rem;border-top:1px solid #e8eee8;color:#405b50;font-size:.875rem;white-space:pre-wrap;line-height:1.45}
+.control-approval > .control-meta {color:var(--muted);font-size:.875rem;line-height:1.45}
+.control-approval .control-approval-event {flex-direction:row;align-items:center;border-left:1px solid #e3e9e2}
+.control-approval .control-approval-event > div:first-child {flex:1 1 14rem;min-width:0}
+.control-approval .control-approval-event > div:first-child > small {display:block;margin-top:.14rem}
+.control-approval .control-approval-event > :is(p,.control-comment,.control-warning){flex-basis:100%}
+.control-approval .control-approval-event > span.control-warning {width:fit-content;padding:.28rem .47rem;flex-basis:auto;font-size:.8rem}
+.control-approval > details.control-history {display:block}
+.control-approval > details.control-history > .control-actions{margin-top:.6rem}
+.control-signals-panel > p.muted + .control-signals {margin-top:.68rem}
+.control-signals-panel > .control-signals + p.muted,.control-signals-panel > p.muted+p.muted {margin-top:.4rem}
+.control-dialog .control-form > :is(.control-actions,.control-warning,p,.field:has(textarea)) {grid-column:1/-1}
+.control-dialog > h2 + p {margin-top:.47rem;line-height:1.45}
+@media (max-width:425px) {
+  .project-control > .control-roadmap.panel {padding:.71rem .74rem}
+  .control-approval .control-approval-event {align-items:flex-start;gap:.35rem}
+}

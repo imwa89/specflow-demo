@@ -1,0 +1,620 @@
+
+/* SpecFlow 1.6 — project tasks, due dates and calendar. */
+:root {
+  --exec-neutral:#4d6557; --exec-neutral-bg:#eff4ef; --exec-neutral-line:#d5e0d5;
+  --exec-blue:#275e83; --exec-blue-bg:#e9f2f9; --exec-blue-line:#c2dbea;
+  --exec-green:#176346; --exec-green-bg:#e5f3e8; --exec-green-line:#b6d5bd;
+  --exec-amber:#80510b; --exec-amber-bg:#fff3d8; --exec-amber-line:#e9d39f;
+  --exec-red:#8e3531; --exec-red-bg:#faeeec; --exec-red-line:#e5c4bf;
+}
+
+/* Outer view remains full-width and vertical; only the KPI and task groups
+   use grids, so comparison and calendar content cannot collapse into columns. */
+.execution-dashboard {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:.95rem;
+  margin:.85rem 0 1.05rem;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+}
+.execution-dashboard > * {width:100%;min-width:0;max-width:100%;margin:0}
+.execution-dashboard > .panel + .panel {margin:0}
+.execution-dashboard > :is(h2,h3) {margin:0}
+.execution-dashboard > .muted {font-size:.875rem;line-height:1.45}
+.execution-toolbar,.execution-filters {
+  display:flex;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:.55rem .74rem;
+  min-width:0;
+  max-width:100%;
+}
+.execution-toolbar {
+  padding:.76rem .9rem;
+  background:var(--surface);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:9px;
+  box-shadow:var(--shadow);
+}
+.execution-toolbar > *,.execution-filters > * {min-width:0;max-width:100%}
+.execution-toolbar > :is(.field,.execution-filters),.execution-filters > .field {flex:1 1 11rem;min-width:min(100%,8.6rem)}
+.execution-toolbar > .execution-filters {flex-basis:100%}
+:is(.execution-toolbar,.execution-filters) > :is(input[type=search],input.search){flex:1 1 14rem;min-width:0}
+:is(.execution-toolbar,.execution-filters) > select{flex:0 1 13rem;width:auto;min-width:min(100%,8.6rem)}
+:is(.execution-toolbar,.execution-filters) > :is(.execution-actions,.actions,.task-actions,.btn) {flex:0 1 auto;align-self:flex-end}
+:is(.execution-toolbar,.execution-filters) > p {flex:1 1 100%;margin:0;font-size:.875rem;line-height:1.43}
+.execution-filters > .form-grid{flex:1 1 24rem;margin:0}
+.execution-filters > .form-grid .field{min-width:0}
+.execution-filters .search,.execution-filters :is(input,select) {max-width:100%}
+.execution-summary {min-width:0;max-width:100%;font-variant-numeric:tabular-nums}
+div.execution-summary {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));
+  align-items:stretch;
+  gap:.66rem;
+  margin:.65rem 0;
+}
+div.execution-summary > * {min-width:0;max-width:100%;margin:0}
+div.execution-summary > :is(.metric,.panel) {
+  padding:.85rem .95rem;
+  background:var(--surface);
+}
+div.execution-summary > :not(.metric):not(.panel) {
+  padding:.7rem .82rem;
+  border:1px solid #dfe7de;
+  border-radius:8px;
+  background:#f7faf6;
+  color:#52675a;
+  font-size:.875rem;
+  line-height:1.4;
+}
+.execution-summary .metric-value,.execution-summary > * > :is(b,strong) {
+  display:block;
+  color:var(--ink);
+  font-size:clamp(1.2rem,2.1vw,1.58rem);
+  font-weight:690;
+  letter-spacing:-.03em;
+  line-height:1.16;
+  margin:.28rem 0 .1rem;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.execution-summary small{display:block;color:var(--muted);font-size:.8125rem;line-height:1.37;margin-top:.17rem}
+.execution-summary > :is(.execution-overdue,[data-tone=warning]) {
+  border-top:3px solid #c69a4c;
+  background:#fffaf0;
+}
+p.execution-summary {
+  display:block;
+  margin:.6rem 0;
+  padding:.65rem .77rem;
+  border:1px solid var(--exec-neutral-line);
+  border-radius:7px;
+  color:var(--exec-neutral);
+  background:var(--exec-neutral-bg);
+  font-size:.875rem;
+  line-height:1.43;
+  overflow-wrap:anywhere;
+}
+
+/* Compact individual tasks which retain text and controls at narrow widths. */
+.execution-task-list,.task-list {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));
+  align-items:stretch;
+  gap:.68rem;
+  min-width:0;
+  max-width:100%;
+  padding:0;
+  margin:.7rem 0;
+  list-style:none;
+}
+:is(.execution-task-list,.task-list) > * {min-width:0;max-width:100%;margin:0}
+:is(.execution-task-list,.task-list) > :not(.execution-task-card):not(.task-card) {grid-column:1/-1}
+.execution-task-card,.task-card {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  gap:.45rem;
+  padding:.78rem .87rem;
+  border:1px solid #dce5dc;
+  border-radius:9px;
+  background:var(--surface);
+  box-shadow:0 2px 6px #25483407;
+  color:var(--ink);
+  min-width:0;
+  max-width:100%;
+  margin:0;
+}
+:is(.execution-task-card,.task-card).panel {padding:.78rem .87rem;margin:0}
+:is(.execution-task-card,.task-card) > *{min-width:0;max-width:100%}
+:is(.execution-task-card,.task-card) > .panel-head {
+  width:100%;
+  align-items:flex-start;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.42rem .65rem;
+  margin:0;
+}
+:is(.execution-task-card,.task-card) > .panel-head > *{min-width:0;max-width:100%}
+:is(.execution-task-card,.task-card) :is(h2,h3,h4,strong,b,.task-title) {
+  overflow-wrap:anywhere;
+}
+:is(.execution-task-card,.task-card) > :is(h2,h3,h4,.task-title){
+  font-size:1.03rem;
+  line-height:1.32;
+  font-weight:680;
+}
+:is(.execution-task-card,.task-card) > p {
+  margin:0;
+  font-size:.875rem;
+  line-height:1.44;
+  overflow-wrap:anywhere;
+}
+:is(.execution-task-card,.task-card) .task-meta,.execution-task-meta {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.37rem .58rem;
+  color:#53695d;
+  font-size:.8125rem;
+  line-height:1.37;
+  min-width:0;
+  max-width:100%;
+}
+:is(.task-meta,.execution-task-meta) > * {min-width:0;max-width:100%}
+:is(.execution-task-card,.task-card) > .task-assignee {font-size:.875rem}
+:is(.execution-task-card,.task-card) > :is(.task-actions,.execution-actions,.actions){justify-content:flex-start;margin:0}
+:is(.execution-task-list,.task-list) :is(.execution-task-card,.task-card) > :last-child:is(.task-actions,.execution-actions,.actions) {
+  margin-top:auto;
+  padding-top:.35rem;
+}
+:is(.execution-task-card,.task-card) > :is(.task-status,.execution-status,.task-priority,.execution-priority,.task-due) {align-self:flex-start}
+:is(.execution-task-card,.task-card):has(.task-due.overdue),
+:is(.execution-task-card,.task-card):is(.execution-overdue,.overdue,[data-overdue=true]){
+  border-color:#e4c990;
+  border-left:3px solid #c69a4c;
+}
+:is(.execution-task-card,.task-card):is(.active,.selected,[data-selected=true],[aria-current=true]) {
+  border-color:#9fc3ab;background:#f0f7ef;
+}
+:is(.execution-task-card,.task-card) .btn{min-height:34px;padding:.37rem .59rem;font-size:.875rem}
+.task-table {min-width:0;max-width:100%;font-variant-numeric:tabular-nums}
+.task-table :is(th,td) {line-height:1.4;vertical-align:middle}
+.task-table td:first-child {min-width:205px;overflow-wrap:anywhere}
+.task-table td:is(.num,.numeric,.money){text-align:right;white-space:nowrap}
+.task-table td .btn{min-height:34px;padding:.36rem .59rem;font-size:.875rem}
+@media screen {table.task-table,.task-table > table{min-width:710px}}
+
+/* Independent, text-labelled state and priority. */
+.execution-status,.task-status,.execution-priority,.task-priority {
+  display:inline-flex;
+  align-items:center;
+  gap:.26rem;
+  width:fit-content;
+  max-width:100%;
+  padding:.23rem .52rem;
+  border:1px solid var(--exec-neutral-line);
+  border-radius:5px;
+  background:var(--exec-neutral-bg);
+  color:var(--exec-neutral);
+  font-size:.8125rem;
+  font-weight:670;
+  line-height:1.34;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+:is(.execution-status,.task-status):is(.todo,[data-status=todo]) {
+  color:var(--exec-neutral);background:var(--exec-neutral-bg);border-color:var(--exec-neutral-line);
+}
+:is(.execution-status,.task-status):is(.in_progress,.in-progress,[data-status=in_progress],[data-status=in-progress]) {
+  color:var(--exec-blue);background:var(--exec-blue-bg);border-color:var(--exec-blue-line);
+}
+:is(.execution-status,.task-status):is(.done,[data-status=done]) {
+  color:var(--exec-green);background:var(--exec-green-bg);border-color:var(--exec-green-line);
+}
+:is(.execution-status,.task-status):is(.cancelled,.canceled,[data-status=cancelled],[data-status=canceled]) {
+  color:#85534f;background:#f7efed;border-color:#e2cdc8;
+}
+:is(.execution-priority,.task-priority):is(.low,[data-priority=low]) {
+  color:#5f6e64;background:#f5f7f4;border-color:#e1e6de;
+}
+:is(.execution-priority,.task-priority):is(.normal,[data-priority=normal]) {
+  color:#4d6557;background:#f1f5f0;border-color:#dbe4d9;
+}
+:is(.execution-priority,.task-priority):is(.high,[data-priority=high]) {
+  color:var(--exec-amber);background:var(--exec-amber-bg);border-color:var(--exec-amber-line);
+}
+.task-assignee,.execution-assignee {
+  display:inline-flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.3rem;
+  max-width:100%;
+  min-width:0;
+  color:#53695d;
+  font-size:.875rem;
+  font-weight:550;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+:is(.task-assignee,.execution-assignee) > *{min-width:0;max-width:100%}
+:is(.task-assignee,.execution-assignee) .assignee-name{overflow-wrap:anywhere}
+:is(.task-assignee,.execution-assignee) > :is(.avatar,.assignee-mark) {
+  display:inline-grid;place-items:center;
+  width:1.45rem;height:1.45rem;flex:none;
+  color:#2f6647;background:#e5f1e7;border:1px solid #c9ddcd;
+  border-radius:50%;font-weight:680;font-size:.75rem;
+}
+.task-due,.execution-due {
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  max-width:100%;
+  min-width:0;
+  color:#53695d;
+  font-size:.875rem;
+  font-weight:560;
+  font-variant-numeric:tabular-nums;
+  line-height:1.37;
+  overflow-wrap:anywhere;
+}
+:is(.task-due,.execution-due):is(.overdue,.execution-overdue,[data-overdue=true],[data-status=overdue]),
+span.execution-overdue {
+  color:var(--exec-red);
+  background:var(--exec-red-bg);
+  border:1px solid var(--exec-red-line);
+  border-radius:5px;
+  padding:.2rem .43rem;
+  font-weight:680;
+  font-size:.8125rem;
+}
+:is(.task-due,.execution-due):is(.today,[data-status=today],[data-today=true]) {
+  color:var(--exec-amber);
+  background:var(--exec-amber-bg);
+  border:1px solid var(--exec-amber-line);
+  border-radius:5px;
+  padding:.2rem .43rem;
+  font-weight:650;
+}
+.task-actions,.execution-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-start;
+  gap:.42rem .55rem;
+  min-width:0;
+  max-width:100%;
+}
+:is(.task-actions,.execution-actions) > *{min-width:0;max-width:100%}
+:is(.task-actions,.execution-actions) .btn {white-space:normal;overflow-wrap:anywhere}
+:is(.task-actions,.execution-actions) .btn.danger{border-color:#d6a9a2;color:#8f302e}
+:is(.task-actions,.execution-actions) .btn.danger:hover{border-color:#ac6e67;background:#faeeec}
+:is(.task-actions,.execution-actions).end {justify-content:flex-end}
+.task-note,.execution-note {
+  display:block;
+  margin:.6rem 0;
+  padding:.64rem .78rem;
+  border:1px solid #d8e4d7;
+  border-radius:8px;
+  color:#486452;
+  background:#f2f7f1;
+  font-size:.875rem;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+:is(.task-note,.execution-note):is(.warn,.warning,[data-tone=warning]){
+  color:var(--exec-amber);background:var(--exec-amber-bg);
+  border-color:var(--exec-amber-line);border-left:3px solid #c49a4d;
+}
+:is(.task-note,.execution-note):is(.danger,.error,[data-tone=error]){
+  color:var(--exec-red);background:var(--exec-red-bg);
+  border-color:var(--exec-red-line);border-left:3px solid #c98279;
+}
+:is(.task-note,.execution-note):empty{display:none}
+
+/* Monthly calendar: seven constrained columns, no horizontal scroll. */
+.execution-calendar {
+  min-width:0;
+  max-width:100%;
+  width:100%;
+}
+.execution-calendar.panel {margin:0}
+.execution-calendar-nav,.calendar-toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.52rem .7rem;
+  min-width:0;
+  max-width:100%;
+  margin:.65rem 0 .78rem;
+}
+:is(.execution-calendar-nav,.calendar-toolbar) > * {min-width:0;max-width:100%}
+:is(.execution-calendar-nav,.calendar-toolbar) :is(h2,h3,strong,.calendar-month) {
+  color:var(--ink);
+  font-size:1.16rem;
+  line-height:1.3;
+  font-weight:680;
+  overflow-wrap:anywhere;
+}
+:is(.execution-calendar-nav,.calendar-toolbar) .btn {
+  min-height:36px;
+  padding:.38rem .63rem;
+  font-size:.875rem;
+  white-space:normal;
+}
+.calendar-weekdays,.execution-weekdays {
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:.34rem;
+  margin:0 0 .3rem;
+  min-width:0;
+  max-width:100%;
+}
+.calendar-weekdays > *,.execution-weekdays > *,.calendar-weekday,.execution-weekday {
+  min-width:0;
+  color:#607266;
+  font-size:.8125rem;
+  font-weight:650;
+  line-height:1.35;
+  padding:.36rem .28rem;
+  text-align:center;
+}
+.calendar-grid,.execution-calendar-grid,.execution-calendar:has(> :is(.calendar-day,.execution-day)){
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  align-items:stretch;
+  gap:.34rem;
+  min-width:0;
+  max-width:100%;
+  width:100%;
+  margin:.36rem 0;
+}
+.execution-calendar:has(> :is(.calendar-day,.execution-day)) > :not(.calendar-day):not(.execution-day):not(.execution-weekday):not(.calendar-weekday) {
+  grid-column:1/-1;
+}
+:is(.calendar-grid,.execution-calendar-grid) > * {min-width:0;max-width:100%}
+.calendar-day,.execution-day {
+  appearance:none;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:.28rem;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:72px;
+  color:#365344;
+  background:#fafcf9;
+  border:1px solid #dfe7df;
+  border-radius:7px;
+  padding:.49rem .5rem;
+  font:inherit;
+  text-align:left;
+  line-height:1.28;
+  cursor:pointer;
+  overflow-wrap:anywhere;
+}
+:is(.calendar-day,.execution-day) > * {min-width:0;max-width:100%}
+:is(.calendar-day,.execution-day) :is(strong,b,.execution-day-number,.calendar-day-number){
+  display:block;
+  color:#254938;
+  font-size:1.04rem;
+  line-height:1.15;
+  font-weight:680;
+  font-variant-numeric:tabular-nums;
+}
+.calendar-day-number,.execution-day-number {
+  display:block;
+  font-size:1rem;
+  line-height:1.15;
+  font-variant-numeric:tabular-nums;
+  font-weight:680;
+}
+.calendar-day-count,.execution-day-count,.calendar-event {
+  display:inline-block;
+  max-width:100%;
+  color:#2f6450;
+  background:#e9f3ea;
+  border:1px solid #d0e0d1;
+  border-radius:4px;
+  padding:.12rem .32rem;
+  font-size:.75rem;
+  font-weight:650;
+  line-height:1.3;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+:is(.calendar-day,.execution-day) small,.calendar-day-summary {
+  color:#52695b;
+  font-size:.75rem;
+  line-height:1.3;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+:is(.calendar-day,.execution-day) :is(.execution-overdue,.overdue,[data-overdue=true]) {
+  display:inline-block;
+  color:var(--exec-red);
+  background:var(--exec-red-bg);
+  border:1px solid var(--exec-red-line);
+  border-radius:4px;
+  padding:.11rem .25rem;
+  font-size:.7rem;
+  font-weight:680;
+  line-height:1.25;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+:is(.calendar-day,.execution-day):hover:not(:disabled) {
+  background:#edf6ed;
+  border-color:#a6c5ae;
+}
+:is(.calendar-day,.execution-day):is(.outside,.outside-month,.muted-day,[data-outside=true],[data-in-month=false]) {
+  color:#74857a;
+  background:#f3f5f2;
+  border-color:#e4e9e3;
+}
+:is(.calendar-day,.execution-day):is(.outside,.outside-month,.muted-day,[data-outside=true],[data-in-month=false]) :is(strong,b,.execution-day-number,.calendar-day-number) {color:#738378}
+:is(.calendar-day,.execution-day):is(.today,[data-today=true],[aria-current=date]) {
+  border-color:#81af91;
+  box-shadow:inset 0 0 0 1px #acd1b5;
+}
+:is(.calendar-day,.execution-day):is(.selected,.active,[aria-selected=true],[aria-pressed=true],[data-selected=true]) {
+  color:#1e5942;
+  background:#e5f4e9;
+  border-color:#6da380;
+  box-shadow:inset 0 0 0 1px #82b493;
+}
+:is(.calendar-day,.execution-day):focus-visible {
+  outline:3px solid var(--focus);
+  outline-offset:2px;
+  z-index:1;
+}
+:is(.calendar-day,.execution-day):disabled {
+  cursor:default;
+  opacity:.75;
+}
+.calendar-agenda,.execution-day-tasks {
+  margin:.8rem 0 0;
+  padding:.8rem .85rem;
+  border:1px solid #dde7dd;
+  border-radius:8px;
+  background:#f8faf7;
+  min-width:0;
+  max-width:100%;
+}
+:is(.calendar-agenda,.execution-day-tasks).panel{box-shadow:none;background:var(--surface)}
+:is(.calendar-agenda,.execution-day-tasks) > :is(h2,h3) {
+  margin:0 0 .58rem;
+  font-size:1.06rem;
+  line-height:1.3;
+  font-weight:680;
+}
+:is(.calendar-agenda,.execution-day-tasks) > .panel-head{
+  margin:0 0 .65rem;
+  align-items:flex-start;
+  gap:.5rem .7rem;
+}
+:is(.calendar-agenda,.execution-day-tasks) > .panel-head > *{min-width:0;max-width:100%}
+.agenda-item,.execution-agenda-item {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.42rem .7rem;
+  padding:.58rem .71rem;
+  margin:.45rem 0;
+  background:white;
+  border:1px solid #dfe6df;
+  border-radius:7px;
+  min-width:0;
+  max-width:100%;
+}
+:is(.agenda-item,.execution-agenda-item) > *{min-width:0;max-width:100%;overflow-wrap:anywhere}
+:is(.agenda-item,.execution-agenda-item) > :first-child {flex:1 1 10rem}
+:is(.agenda-item,.execution-agenda-item) :is(strong,b,h3){display:block;font-size:.9375rem;font-weight:650;overflow-wrap:anywhere}
+:is(.agenda-item,.execution-agenda-item) small{display:block;font-size:.8125rem;color:var(--muted);line-height:1.38}
+:is(.agenda-item,.execution-agenda-item) .btn{min-height:34px;padding:.36rem .58rem;font-size:.875rem}
+
+/* Task editors: use current native modal infrastructure. */
+dialog.execution-dialog.modal,dialog.execution-dialog,
+dialog.task-dialog.modal,dialog.task-dialog {
+  width:min(725px,calc(100vw - 2rem));
+  max-width:calc(100vw - 2rem);
+  max-height:calc(100vh - 2rem);
+  max-height:calc(100dvh - 2rem);
+  margin:auto;
+  padding:clamp(.95rem,2.4vw,1.45rem);
+  overflow:auto;
+  overscroll-behavior-y:contain;
+  border:1px solid var(--line);
+  border-radius:13px;
+  color:var(--ink);
+  background:var(--surface);
+  box-shadow:0 24px 70px #112c3438;
+}
+:is(dialog.execution-dialog,dialog.task-dialog)::backdrop{background:#142a326f}
+:is(.execution-dialog,.task-dialog):where(.modal) > :is(form,.dialog,.modal-box){
+  width:100%;max-width:none;min-width:0;max-height:none;overflow:visible;
+  padding:0;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;
+}
+:is(.execution-dialog,.task-dialog) .panel-head {gap:.55rem .8rem;align-items:flex-start;margin:0 0 .75rem}
+:is(.execution-dialog,.task-dialog) .form-grid{margin:.65rem 0;gap:.65rem .8rem}
+:is(.execution-dialog,.task-dialog) .form-grid .field{min-width:0;max-width:100%}
+:is(.execution-dialog,.task-dialog) .field{gap:.3rem;min-width:0}
+:is(.execution-dialog,.task-dialog) .field > :is(input,textarea,select){min-width:0;max-width:100%}
+:is(.execution-dialog,.task-dialog) .field:has(textarea){grid-column:1/-1}
+:is(.execution-dialog,.task-dialog) label.field:has(> input[type=checkbox]){
+  display:flex;flex-direction:row;align-items:flex-start;gap:.43rem;
+}
+:is(.execution-dialog,.task-dialog) p{line-height:1.46}
+:is(.execution-dialog,.task-dialog) > :is(.actions,.execution-actions,.task-actions),
+:is(.execution-dialog,.task-dialog) > form > :is(.actions,.execution-actions,.task-actions){
+  margin-top:.85rem;padding-top:.75rem;border-top:1px solid var(--line);justify-content:flex-end;
+}
+
+/* Seven calendar columns fit a narrow phone. Selected agenda carries details. */
+@media(max-width:775px){
+  .execution-dashboard{gap:.75rem}
+  .execution-toolbar{padding:.69rem .76rem;gap:.50rem .62rem}
+  div.execution-summary{gap:.53rem}
+  div.execution-summary > :is(.metric,.panel){padding:.77rem .83rem}
+  :is(.execution-task-list,.task-list){grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:.58rem}
+  :is(.execution-task-card,.task-card).panel{padding:.69rem .76rem}
+  :is(.execution-task-card,.task-card,.agenda-item) .btn,:is(.execution-actions,.task-actions) .btn{min-height:40px}
+  :is(.calendar-grid,.execution-calendar-grid),.execution-calendar:has(> :is(.calendar-day,.execution-day)){gap:.28rem}
+  :is(.calendar-weekdays,.execution-weekdays){gap:.28rem}
+  :is(.calendar-day,.execution-day){min-height:60px;padding:.34rem .38rem;gap:.23rem}
+  :is(.calendar-agenda,.execution-day-tasks){padding:.7rem .76rem}
+}
+@media(max-width:510px){
+  :is(.execution-toolbar,.execution-filters) > :is(.field,select,input[type=search],input.search){flex-basis:100%}
+  div.execution-summary{grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr))}
+  .execution-summary .metric-value{font-size:1.18rem}
+  :is(.execution-task-list,.task-list){grid-template-columns:minmax(0,1fr)}
+  :is(.execution-task-card,.task-card).panel{padding:.69rem .76rem}
+  :is(.calendar-toolbar,.execution-calendar-nav){gap:.38rem .48rem;margin:.5rem 0 .62rem}
+  :is(.calendar-toolbar,.execution-calendar-nav) .btn{min-height:39px;font-size:.8125rem;padding:.38rem .49rem}
+  :is(.calendar-grid,.execution-calendar-grid),.execution-calendar:has(> :is(.calendar-day,.execution-day)){gap:.17rem}
+  :is(.calendar-weekdays,.execution-weekdays){gap:.17rem}
+  :is(.calendar-weekdays,.execution-weekdays) > *,.calendar-weekday,.execution-weekday{
+    padding:.3rem .07rem;font-size:.7rem;line-height:1.25;overflow-wrap:anywhere;
+  }
+  :is(.calendar-day,.execution-day) {
+    min-height:53px;
+    align-items:center;
+    padding:.28rem .13rem;
+    gap:.16rem;
+    border-radius:5px;
+    text-align:center;
+  }
+  :is(.calendar-day,.execution-day) :is(strong,b,.calendar-day-number,.execution-day-number){font-size:.91rem;line-height:1.13}
+  :is(.calendar-day,.execution-day) small,.calendar-day-summary{font-size:.67rem}
+  :is(.calendar-day-count,.execution-day-count,.calendar-event){font-size:.66rem;padding:.07rem .12rem}
+  :is(.calendar-day,.execution-day) :is(.execution-overdue,.overdue,[data-overdue=true]){
+    font-size:.61rem;padding:.06rem .1rem;
+  }
+  :is(.calendar-agenda,.execution-day-tasks){padding:.65rem .69rem}
+  :is(.agenda-item,.execution-agenda-item) > :first-child{flex-basis:100%}
+  :is(dialog.execution-dialog.modal,dialog.execution-dialog,dialog.task-dialog.modal,dialog.task-dialog) {
+    width:calc(100vw - 1rem);
+    max-width:calc(100vw - 1rem);
+    max-height:calc(100dvh - 1rem);
+    padding:.84rem .75rem;
+  }
+  :is(.execution-dialog,.task-dialog) .btn{min-height:41px}
+  :is(.execution-dialog,.task-dialog) > :is(.actions,.execution-actions,.task-actions),
+  :is(.execution-dialog,.task-dialog) > form > :is(.actions,.execution-actions,.task-actions){justify-content:flex-start}
+}
+@media print{
+  .execution-dashboard,.execution-dialog,.task-dialog,.execution-toolbar,.execution-filters,
+  .calendar-toolbar,.execution-calendar-nav,.task-actions,.execution-actions{display:none!important}
+}

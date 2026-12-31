@@ -1,0 +1,215 @@
+
+/* SpecFlow 1.9 — private, in-app notification center. Presentation only.
+   Header displays the unread-count indicator but never notification titles or
+   event payloads. Outbound channels not connected are shown as such. */
+:is(.notification-center,.notifications-center,.notification-settings,.notification-dialog,.notification-bell,.notification-header) {
+  --notif-neutral:#4f6559;--notif-neutral-bg:#f0f4f0;--notif-neutral-line:#d8e3d9;
+  --notif-teal:#1f604c;--notif-teal-bg:#e8f4ec;--notif-teal-line:#b8d6c3;
+  --notif-blue:#275e83;--notif-blue-bg:#e9f2f8;--notif-blue-line:#c1d9e8;
+  --notif-amber:#80510b;--notif-amber-bg:#fff3d9;--notif-amber-line:#e9d39f;
+  --notif-red:#903831;--notif-red-bg:#faeeec;--notif-red-line:#e5c4bf;
+}
+
+/* Compact, native button. Accessible name/aria-live count are rendered by JS.
+   There is no tooltip preview, private payload or CSS-generated title. */
+.notification-header {display:inline-flex;align-items:center;justify-content:center;gap:.3rem;flex:none;min-width:0;max-width:100%}
+.notification-bell {
+  appearance:none;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.34rem;
+  flex:0 0 auto;min-width:42px;width:auto;min-height:42px;padding:.42rem .61rem;
+  background:#fff;border:1px solid #d5e1d8;border-radius:9px;color:#36564b;
+  font-weight:650;font-size:.875rem;line-height:1.2;white-space:nowrap;touch-action:manipulation;
+}
+.notification-bell:is(.btn,.icon-btn) {min-height:42px;min-width:42px;padding:.42rem .61rem}
+.notification-bell > :is(svg,.notification-icon) {display:block;width:1.2rem;height:1.2rem;flex:none;color:inherit}
+.notification-bell > .notification-icon {line-height:1.1;text-align:center}
+.notification-bell:not(:disabled):hover{background:#edf5ee;border-color:#a6c3af;color:#255744}
+.notification-bell:is(.active,[aria-current=page],[aria-expanded=true]) {background:#e5f2e9;border-color:#b0d1bd;color:#245d4a}
+.notification-bell:disabled{opacity:.55;cursor:not-allowed}
+.notification-bell:focus-visible {outline:3px solid var(--focus);outline-offset:3px}
+.notification-badge,.notification-count {
+  display:inline-flex;align-items:center;justify-content:center;
+  flex:none;min-width:18px;min-height:18px;max-width:4rem;padding:.1rem .33rem;
+  border:1px solid #a8cabb;border-radius:999px;background:#dfeee6;color:#245e45;
+  font-size:.72rem;font-weight:720;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.notification-bell .notification-badge,.notification-bell .notification-count {position:absolute;top:-.26rem;right:-.26rem;min-width:19px;min-height:19px;border:2px solid #fcfdfb;background:#126b5c;color:#fff;padding:.10rem .28rem;z-index:1}
+.notification-bell .notification-badge:is([data-count="0"],.zero),.notification-bell .notification-count:is([data-count="0"],.zero) {background:#6e8577;color:white}
+.notification-bell :is(.notification-badge,.notification-count)[hidden] {display:none!important}
+.notification-bell[data-unread=true]:not(:disabled){border-color:#9fc6b2;background:#f1f8f2}
+.notification-bell:is([data-state=loading],[aria-busy=true]) .notification-count {background:#6b8276}
+.topbar .notification-header {flex:0 0 auto;max-width:100%}
+.topbar .notification-bell {flex:0 0 auto;max-width:100%;margin-right:.16rem}
+.topbar .actions .notification-bell {flex:none}
+
+/* The center keeps notices, filters, list and settings in a vertical stack. */
+:is(.notification-center,.notifications-center){
+  display:flex;flex-direction:column;align-items:stretch;width:100%;min-width:0;max-width:100%;
+  gap:.86rem;margin:.75rem 0 1.1rem;color:var(--ink);
+}
+:is(.notification-center,.notifications-center)>*{width:100%;min-width:0;max-width:100%;margin:0}
+:is(.notification-center,.notifications-center)>.panel+.panel{margin:0}
+:is(.notification-center,.notifications-center) .panel-head {gap:.6rem .8rem;align-items:flex-start;margin-bottom:.75rem}
+:is(.notification-center,.notifications-center) .panel-head > *{min-width:0;max-width:100%}
+:is(.notification-center,.notifications-center,.notification-dialog,.notification-settings) :is(h2,h3,h4,p,small,strong,span,label){max-width:100%;overflow-wrap:anywhere}
+:is(.notification-center,.notifications-center) h2 {font-size:clamp(1.13rem,1.8vw,1.43rem);line-height:1.33;letter-spacing:-.02em}
+:is(.notification-center,.notifications-center) h3 {font-size:1.04rem;line-height:1.35;font-weight:680;letter-spacing:-.014em}
+:is(.notification-center,.notifications-center,.notification-dialog,.notification-settings) .muted {font-size:.875rem;line-height:1.46}
+:is(.notification-center,.notifications-center,.notification-dialog,.notification-settings) :is(button,input,select,a,summary):focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+
+/* Filters / unread total and control actions. No passive poll animation. */
+.notification-toolbar,.notification-filters {
+  display:flex;flex-wrap:wrap;align-items:flex-end;gap:.55rem .74rem;
+  min-width:0;max-width:100%;
+}
+.notification-toolbar {padding:.76rem .91rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:var(--shadow)}
+.notification-toolbar > *,.notification-filters > * {min-width:0;max-width:100%;margin:0}
+:is(.notification-toolbar,.notification-filters) > :is(.field,.notification-filter,.filter){flex:1 1 11rem;min-width:min(100%,8.6rem)}
+:is(.notification-toolbar,.notification-filters) > :is(.actions,.notification-actions){flex:0 1 auto;align-self:flex-end}
+:is(.notification-toolbar,.notification-filters) > select{flex:1 1 10rem;max-width:100%;min-width:min(100%,8.6rem);width:auto}
+.notification-toolbar > .notification-filters {flex:1 1 25rem}
+.notification-toolbar > .form-grid,.notification-filters > .form-grid {flex:1 1 20rem;margin:0;align-items:end;min-width:0;max-width:100%}
+:is(.notification-toolbar,.notification-filters) > :is(p,.muted,.notification-note) {flex:1 1 100%;font-size:.875rem;line-height:1.45;margin:0}
+.notification-filters :is(input,select) {min-width:0;max-width:100%;width:100%}
+.notification-filters .field > span {font-weight:620;font-size:.875rem;line-height:1.38}
+.notification-filter-group,.notification-tabs {display:flex;flex-wrap:wrap;gap:.34rem;align-items:center;min-width:0;max-width:100%}
+:is(.notification-filter-group,.notification-tabs) > button {min-height:38px;max-width:100%;line-height:1.3;white-space:normal}
+:is(.notification-filter-group,.notification-tabs) > button:is(.active,[aria-selected=true],[aria-pressed=true]) {color:#265d48;background:#e6f2e9;border-color:#a9cdb5;font-weight:650}
+.notification-summary {display:flex;align-items:baseline;gap:.4rem .67rem;flex-wrap:wrap;min-width:0;max-width:100%;color:#526a5c;font-size:.875rem;line-height:1.4}
+.notification-summary strong,.notification-total{font-weight:680;color:#285d49;font-size:1.04rem;font-variant-numeric:tabular-nums}
+.notification-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:.43rem .5rem;min-width:0;max-width:100%;margin:0}
+.notification-actions>*{min-width:0;max-width:100%}
+.notification-actions .btn {font-size:.875rem;min-height:36px;padding:.43rem .68rem;line-height:1.3;white-space:normal}
+.notification-actions :is(.btn,.icon-btn):disabled{cursor:not-allowed;opacity:.55}
+
+/* Feed cards: read/unread is textual as well as color, and no title is ever
+   moved to the global header. Unread border is an ordinary emphasis, not severity. */
+.notification-list {
+  display:flex;flex-direction:column;align-items:stretch;gap:.62rem;
+  width:100%;min-width:0;max-width:100%;padding:0;margin:.5rem 0;list-style:none;
+}
+.notification-list > * {min-width:0;max-width:100%;margin:0}
+:is(.notification-card,.notification-item) {
+  display:flex;flex-direction:column;align-items:stretch;gap:.44rem;
+  width:100%;min-width:0;max-width:100%;margin:0;
+  padding:.8rem .94rem;border:1px solid #dce5dc;border-left:3px solid #d1dcd3;border-radius:9px;
+  background:white;color:var(--ink);box-shadow:0 2px 6px #25483407;
+}
+:is(.notification-card,.notification-item).panel{padding:.8rem .94rem;margin:0}
+:is(.notification-card,.notification-item)>*{min-width:0;max-width:100%;margin:0}
+:is(.notification-card,.notification-item):is(.notification-unread,.unread,[data-read=false],[data-unread=true],[data-status=unread]) {
+  background:#f6faf6;border-color:#cddfd0;border-left-color:#5e9d80;
+}
+:is(.notification-card,.notification-item):is(.notification-read,.read,[data-read=true],[data-unread=false],[data-status=read]) {background:#fff;border-left-color:#d1dcd3}
+:is(.notification-card,.notification-item)>:is(.panel-head,.notification-head,.notification-card-head) {
+  display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.34rem .62rem;margin:0;
+}
+:is(.notification-head,.notification-card-head)>* {min-width:0;max-width:100%}
+:is(.notification-card,.notification-item)>:is(h2,h3,h4,.notification-title),:is(.notification-head,.notification-card-head) :is(h2,h3,h4,.notification-title){
+  font-size:1.03rem;font-weight:680;line-height:1.34;overflow-wrap:anywhere;
+}
+:is(.notification-card,.notification-item):is(.notification-unread,.unread,[data-read=false],[data-unread=true],[data-status=unread]) :is(.notification-title,h3){color:#224c3b}
+:is(.notification-meta,.notification-card-meta,.notification-details){
+  display:flex;flex-wrap:wrap;align-items:center;gap:.32rem .62rem;
+  min-width:0;max-width:100%;color:var(--muted);font-size:.8125rem;line-height:1.4;
+}
+:is(.notification-meta,.notification-card-meta,.notification-details)>*{min-width:0;max-width:100%;margin:0}
+:is(.notification-date,.notification-time){color:#62766b;font-size:.8125rem;line-height:1.4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+:is(.notification-card,.notification-item)>:is(p,.notification-description,.notification-body,.notification-message) {
+  font-size:.875rem;line-height:1.47;color:#415a50;overflow-wrap:anywhere;white-space:pre-wrap;
+}
+:is(.notification-card,.notification-item)>:is(.notification-actions,.actions){padding-top:.18rem;margin-top:.06rem}
+.notification-card :is(.notification-actions,.actions) .btn,.notification-item :is(.notification-actions,.actions) .btn{min-height:36px;padding:.4rem .64rem;font-size:.875rem}
+.notification-card:focus-within,.notification-item:focus-within {border-color:#9fbea9}
+.notification-card .notification-project,.notification-item .notification-project {font-weight:620;line-height:1.4;color:#405b50}
+.notification-type,.notification-status,.notification-severity,.notification-state,.notification-scope,
+span.notification-unread,span.notification-read {
+  display:inline-flex;align-items:center;gap:.28rem;width:fit-content;max-width:100%;
+  padding:.21rem .48rem;border:1px solid var(--notif-neutral-line);border-radius:999px;background:var(--notif-neutral-bg);color:var(--notif-neutral);
+  font-size:.8125rem;font-weight:650;line-height:1.36;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;
+}
+.notification-type{border-radius:6px;color:#3a6559;background:#eef5f1;border-color:#d4e5da;font-weight:610}
+.notification-type:is([data-type=task],[data-type=execution],[data-kind=task],[data-kind=execution]) {color:var(--notif-blue);background:var(--notif-blue-bg);border-color:var(--notif-blue-line)}
+.notification-type:is([data-type=procurement],[data-type=order],[data-type=delivery],[data-kind=procurement],[data-kind=delivery]) {color:#785117;background:#fff7e6;border-color:#ead9b5}
+.notification-type:is([data-type=approval],[data-type=control],[data-type=document],[data-kind=approval],[data-kind=document]) {color:#355e66;background:#eaf3f4;border-color:#c9dfe1}
+:is(.notification-status,.notification-state,span.notification-unread):is(.notification-unread,.unread,[data-read=false],[data-status=unread]) {color:var(--notif-teal);background:var(--notif-teal-bg);border-color:var(--notif-teal-line)}
+:is(.notification-status,.notification-state,span.notification-read):is(.notification-read,.read,[data-read=true],[data-status=read]) {color:#55685d;background:#f0f4ef;border-color:#dce4da;font-weight:550}
+:is(.notification-severity,.notification-type):is([data-severity=warning],[data-tone=warning],[data-status=due],[data-status=overdue]) {color:var(--notif-amber);background:var(--notif-amber-bg);border-color:var(--notif-amber-line)}
+:is(.notification-severity,.notification-type):is([data-severity=error],[data-tone=danger],[data-status=error],[data-status=blocked]) {color:var(--notif-red);background:var(--notif-red-bg);border-color:var(--notif-red-line)}
+.notification-scope:is(.demo,[data-scope=demo]) {color:var(--notif-amber);background:var(--notif-amber-bg);border-color:var(--notif-amber-line)}
+.notification-pagination {display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:.45rem .72rem;padding-top:.57rem;border-top:1px solid #e1e9e1;min-width:0;max-width:100%;font-size:.875rem}
+
+/* Read-only channel settings. Explicitly disabled/unconnected channels should
+   look like available information, not active integrations or send controls. */
+.notification-settings {
+  min-width:0;max-width:100%;width:100%;padding:.9rem 1rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:var(--shadow);
+}
+.notification-settings>*{min-width:0;max-width:100%;margin-top:0}
+.notification-settings>*+* {margin-top:.65rem}
+.notification-settings .panel-head {margin:0 0 .65rem}
+.notification-settings .notification-channel-list,.notification-channels{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));align-items:stretch;gap:.62rem;min-width:0;max-width:100%;margin:.62rem 0 0;
+}
+:is(.notification-channel-list,.notification-channels)>*{min-width:0;max-width:100%;margin:0}
+.notification-channel {
+  display:flex;flex-direction:column;align-items:flex-start;gap:.37rem;
+  min-width:0;max-width:100%;padding:.72rem .8rem;margin:0;border:1px solid #dce5dc;border-radius:9px;background:#fcfdfb;
+}
+.notification-settings > .notification-channel {margin:.53rem 0 0}
+.notification-channel > *{min-width:0;max-width:100%;margin:0}
+.notification-channel :is(h3,h4,.notification-channel-name){font-size:.96rem;line-height:1.35;font-weight:680}
+.notification-channel :is(p,small,.muted){color:#596e61;font-size:.875rem;line-height:1.43}
+.notification-channel :is(.notification-channel-status,.notification-status){
+  display:inline-flex;width:fit-content;max-width:100%;padding:.23rem .49rem;border:1px solid var(--notif-neutral-line);border-radius:999px;background:var(--notif-neutral-bg);color:var(--notif-neutral);font-size:.8125rem;font-weight:650;line-height:1.35;
+}
+.notification-channel:is([data-status=not_connected],[data-status=disconnected],[data-status=disabled],[data-status=unavailable],.not-connected) {background:#f8faf7;border-color:#d7e1d7;border-left:3px solid #aab9ae}
+.notification-channel:is([data-status=not_connected],[data-status=disconnected],[data-status=disabled],[data-status=unavailable],.not-connected) :is(.notification-status,.notification-channel-status){color:#58685d;background:#eff3ef;border-color:#d5dfd5}
+.notification-channel :is(button,input,select):disabled{cursor:not-allowed;opacity:.63}
+.notification-settings label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:.48rem;font-size:.875rem;line-height:1.43}
+.notification-settings label:has(input[type=checkbox]) input {flex:none;margin:.18rem 0 0}
+
+.notification-note,.notification-warning,.notification-empty,.notification-error {
+  display:block;width:100%;min-width:0;max-width:100%;padding:.68rem .82rem;margin:0;
+  border:1px solid var(--notif-neutral-line,#d8e3d9);border-radius:8px;background:var(--notif-neutral-bg,#f0f4f0);color:var(--notif-neutral,#4f6559);
+  font-size:.875rem;line-height:1.5;overflow-wrap:anywhere;
+}
+.notification-note:is(.info,[data-kind=info],[data-tone=info]) {background:var(--notif-blue-bg,#e9f2f8);border-color:var(--notif-blue-line,#c1d9e8);color:var(--notif-blue,#275e83)}
+.notification-warning,.notification-note:is(.warn,.warning,[data-kind=warning],[data-tone=warning]) {background:var(--notif-amber-bg,#fff3d9);border-color:var(--notif-amber-line,#e9d39f);color:var(--notif-amber,#80510b)}
+.notification-error,.notification-warning:is(.error,[data-kind=error]),.notification-note:is(.error,[data-kind=error],[data-tone=error]){background:var(--notif-red-bg,#faeeec);border-color:var(--notif-red-line,#e5c4bf);color:var(--notif-red,#903831)}
+.notification-note:is(.success,[data-kind=success],[data-tone=success]){background:var(--notif-teal-bg,#e8f4ec);border-color:var(--notif-teal-line,#b8d6c3);color:var(--notif-teal,#1f604c)}
+.notification-empty {background:#f7faf6;border:1px dashed #d1ded3;color:#52675b;padding:1.07rem .92rem;line-height:1.5}
+:is(.notification-empty,.notification-warning,.notification-note,.notification-error)>p+p {margin-top:.35rem}
+.notification-empty h3 {font-weight:680;margin-bottom:.36rem}
+
+/* Optional native dialog for notification preferences; not used for a toast. */
+dialog.notification-dialog[open],.notification-dialog.modal:not(dialog)>:is(.panel,.modal-box,.dialog,form) {
+  width:min(calc(100vw - 2rem),690px);max-width:100%;max-height:88vh;max-height:88dvh;overflow:auto;
+  padding:clamp(.9rem,2vw,1.25rem);overscroll-behavior:contain;
+}
+.notification-dialog .notification-actions {padding-top:.63rem;margin-top:.72rem;border-top:1px solid var(--line);justify-content:flex-end}
+.notification-dialog .notification-actions .btn{min-height:39px}
+
+@media (max-width:775px) {
+  .notification-bell,.notification-bell:is(.btn,.icon-btn){min-width:42px;min-height:42px}
+  :is(.notification-center,.notifications-center){gap:.72rem}
+  .notification-toolbar{padding:.68rem .76rem;gap:.5rem}
+  :is(.notification-card,.notification-item),:is(.notification-card,.notification-item).panel{padding:.7rem .79rem;gap:.39rem}
+  .notification-settings {padding:.75rem .84rem}
+  .notification-actions .btn{min-height:40px}
+}
+@media (max-width:480px) {
+  .topbar .notification-bell {margin-right:.25rem}
+  :is(.notification-toolbar,.notification-filters)>:is(.field,.notification-filter,.filter,select,.form-grid,.notification-actions,.actions){flex-basis:100%}
+  .notification-toolbar>.notification-filters {flex-basis:100%}
+  .notification-actions .btn {flex:1 1 min(100%,116px);min-height:40px}
+  .notification-settings .notification-channel-list,.notification-channels {grid-template-columns:1fr}
+  :is(.notification-card,.notification-item)>:is(.notification-actions,.actions){align-items:stretch}
+  dialog.notification-dialog[open],.notification-dialog.modal:not(dialog)>:is(.panel,.modal-box,.dialog,form){width:min(calc(100vw - 1rem),690px);max-height:91dvh;padding:.82rem}
+}
+@media (prefers-reduced-motion:reduce){:is(.notification-center,.notifications-center,.notification-dialog,.notification-bell) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print {
+  /* Notifications are internal; never inherit a client quote print template. */
+  :is(.notification-center,.notifications-center,.notification-dialog,.notification-header,.notification-bell,.notification-settings){display:none!important}
+}
+/* Unknown counts are not rendered as zero. Demo counter stays visibly distinct. */
+.notification-bell[data-state=unknown] :is(.notification-badge,.notification-count){background:#687e71;color:white}
+.notification-bell[data-state=demo] :is(.notification-badge,.notification-count){background:#805a20;color:white}

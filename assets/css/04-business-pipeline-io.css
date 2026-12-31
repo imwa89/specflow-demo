@@ -1,0 +1,518 @@
+
+/* SpecFlow v0.5 — sales pipeline, purchasing, and industrial I/O estimator. */
+:root {
+  --biz-draft:#455a53;
+  --biz-draft-bg:#edf2ed;
+  --biz-draft-line:#d3dfd4;
+  --biz-sent:#245981;
+  --biz-sent-bg:#e9f2f9;
+  --biz-sent-line:#bed8e8;
+  --biz-won:#176044;
+  --biz-won-bg:#e4f2e8;
+  --biz-won-line:#afd1bc;
+  --biz-lost:#8c3834;
+  --biz-lost-bg:#faecea;
+  --biz-lost-line:#e3c2bc;
+  --biz-overdue:#85520b;
+  --biz-overdue-bg:#fff2d6;
+  --biz-overdue-line:#ebd39b;
+}
+
+/* Operational dashboard: four compact KPIs with legible amounts. */
+.pipeline-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));
+  align-items:stretch;
+  gap:.8rem;
+  margin:0 0 1.15rem;
+  min-width:0;
+}
+.pipeline-grid > * {min-width:0;max-width:100%}
+.pipeline-metric {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:space-between;
+  min-width:0;
+  gap:.45rem;
+  padding:1rem 1.1rem;
+  border:1px solid var(--line);
+  border-top:3px solid #9aaca1;
+  background:var(--surface);
+  color:var(--ink);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  font-variant-numeric:tabular-nums;
+}
+.pipeline-grid .pipeline-metric:is(.metric,.panel) {margin:0}
+.pipeline-metric:is(.stage-draft,[data-stage=draft]) {border-top-color:#87988e}
+.pipeline-metric:is(.stage-sent,[data-stage=sent]) {border-top-color:#6498b8}
+.pipeline-metric:is(.stage-won,[data-stage=won]) {border-top-color:#4b9b75}
+.pipeline-metric:is(.stage-lost,[data-stage=lost]) {border-top-color:#c28279}
+.pipeline-metric :is(.metric-label,.metric-name,.muted,label) {
+  color:var(--muted);
+  font-size:.875rem;
+  line-height:1.35;
+}
+.pipeline-metric > :is(strong,b,.metric-value,.pipeline-value) {
+  display:block;
+  color:var(--ink);
+  font-size:clamp(1.35rem,2.1vw,1.8rem);
+  font-weight:710;
+  line-height:1.16;
+  letter-spacing:-.035em;
+  overflow-wrap:anywhere;
+  margin:0;
+}
+.pipeline-metric > small,.pipeline-metric .metric-note {
+  display:block;
+  color:var(--muted);
+  font-size:.8125rem;
+  line-height:1.35;
+}
+.pipeline-metric .project-stage{margin-bottom:.05rem}
+.pipeline-metric:is(button,a) {
+  appearance:none;
+  text-align:left;
+  text-decoration:none;
+  cursor:pointer;
+}
+.pipeline-metric:is(button,a):hover {background:#f8fbf8;border-color:#94b4a1}
+.pipeline-metric[aria-pressed=true]{box-shadow:0 0 0 2px var(--accent)}
+@media (min-width:1101px) {
+  .pipeline-grid.four,.pipeline-grid.cols-4,.pipeline-grid:has(> :nth-child(4)):not(:has(> :nth-child(5))) {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+}
+
+/* Projects list: filters, stages, deadlines and identifiers. */
+.project-filter {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  gap:.65rem .82rem;
+  padding:.8rem .95rem;
+  margin:.25rem 0 1.05rem;
+  min-width:0;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:9px;
+  box-shadow:var(--shadow);
+}
+.project-filter > *{min-width:0;max-width:100%}
+.project-filter .field{flex:1 1 11rem;min-width:min(100%,9rem)}
+.project-filter .field:has(input[type=search]),.project-filter .field:has(.search) {flex:1.8 1 16rem}
+.project-filter input:is([type=search],[type=text],.search) {
+  flex:1 1 14rem;
+  min-width:0;
+}
+.project-filter > select {
+  flex:0 1 11rem;
+  width:auto;
+  min-width:8.5rem;
+}
+.project-filter > :is(.actions,.btn) {flex:0 0 auto;align-self:flex-end}
+.project-stage {
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  width:fit-content;
+  max-width:100%;
+  border:1px solid var(--biz-draft-line);
+  border-radius:5px;
+  padding:.25rem .55rem;
+  color:var(--biz-draft);
+  background:var(--biz-draft-bg);
+  font-size:.8125rem;
+  line-height:1.35;
+  font-weight:680;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.project-stage:is(.stage-draft,[data-stage=draft]) {
+  color:var(--biz-draft);border-color:var(--biz-draft-line);background:var(--biz-draft-bg);
+}
+.project-stage:is(.stage-sent,[data-stage=sent]) {
+  color:var(--biz-sent);border-color:var(--biz-sent-line);background:var(--biz-sent-bg);
+}
+.project-stage:is(.stage-won,[data-stage=won]) {
+  color:var(--biz-won);border-color:var(--biz-won-line);background:var(--biz-won-bg);
+}
+.project-stage:is(.stage-lost,[data-stage=lost]) {
+  color:var(--biz-lost);border-color:var(--biz-lost-line);background:var(--biz-lost-bg);
+}
+/* Standalone stage badges are permitted without the base class. */
+:is(.badge,.chip).stage-draft {
+  color:var(--biz-draft);border-color:var(--biz-draft-line);background:var(--biz-draft-bg);
+}
+:is(.badge,.chip).stage-sent {
+  color:var(--biz-sent);border-color:var(--biz-sent-line);background:var(--biz-sent-bg);
+}
+:is(.badge,.chip).stage-won {
+  color:var(--biz-won);border-color:var(--biz-won-line);background:var(--biz-won-bg);
+}
+:is(.badge,.chip).stage-lost {
+  color:var(--biz-lost);border-color:var(--biz-lost-line);background:var(--biz-lost-bg);
+}
+select.project-stage {
+  display:block;
+  min-height:36px;
+  width:auto;
+  max-width:100%;
+  border-radius:7px;
+  padding:.45rem 1.85rem .45rem .65rem;
+  font-size:.875rem;
+  line-height:1.4;
+}
+.project-code {
+  display:inline-block;
+  max-width:100%;
+  color:#586d61;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-size:.8125rem;
+  line-height:1.4;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.015em;
+  overflow-wrap:anywhere;
+}
+input.project-code {font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important;font-size:.9375rem!important}
+.project-deadline {
+  display:inline-flex;
+  align-items:center;
+  gap:.33rem;
+  max-width:100%;
+  color:#53645d;
+  font-size:.875rem;
+  font-weight:550;
+  line-height:1.35;
+  font-variant-numeric:tabular-nums;
+}
+.project-deadline:is(.overdue,[data-overdue=true]) {
+  color:var(--biz-overdue);
+  background:var(--biz-overdue-bg);
+  border:1px solid var(--biz-overdue-line);
+  border-radius:5px;
+  padding:.23rem .45rem;
+  font-weight:680;
+}
+.project-card:is(.overdue,[data-overdue=true]) {border-color:#d6be89}
+.project-card:is(.overdue,[data-overdue=true]) .project-deadline {color:var(--biz-overdue)}
+.project-card .overdue:not(.project-deadline){color:var(--biz-overdue);font-weight:680}
+.project-grid {align-items:stretch}
+.project-grid .project-card {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  min-width:0;
+  max-width:100%;
+  gap:.36rem;
+  padding:1.04rem 1.14rem;
+}
+.project-card .panel-head {
+  width:100%;
+  gap:.43rem .62rem;
+  align-items:flex-start;
+  margin-bottom:.3rem;
+}
+.project-card :is(h2,h3,p,strong,span,time) {max-width:100%;overflow-wrap:anywhere}
+.project-card h2 {font-size:clamp(1.12rem,1.8vw,1.4rem);line-height:1.26}
+.project-card .metric-value {
+  margin:.58rem 0 .19rem;
+  font-size:clamp(1.25rem,2.1vw,1.6rem);
+  line-height:1.2;
+}
+.project-card .actions {
+  margin-top:auto;
+  padding-top:.8rem;
+  width:100%;
+  gap:.45rem;
+}
+.project-card .actions .btn {padding:.43rem .66rem;min-height:37px;font-size:.875rem}
+.project-card .project-code + :is(h2,h3) {margin-top:.1rem}
+.project-card .project-meta {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.4rem .65rem;
+  min-width:0;
+  margin:.18rem 0;
+  color:var(--muted);
+  font-size:.875rem;
+}
+
+/* Purchasing: keep suppliers and full currency values legible. */
+.procurement-summary {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));
+  gap:.75rem;
+  align-items:stretch;
+  min-width:0;
+  max-width:100%;
+  margin:.85rem 0 1.05rem;
+}
+.procurement-summary > * {
+  padding:.8rem .95rem;
+  margin:0;
+  min-width:0;
+  background:#f7faf6;
+  color:#4d6255;
+  border:1px solid #dfe7de;
+  border-radius:8px;
+  font-size:.875rem;
+  line-height:1.4;
+}
+.procurement-summary > :is(.metric,.panel,.supplier-total) {
+  background:white;
+  box-shadow:none;
+  border-top:2px solid #a7c7b1;
+}
+.procurement-summary > * > :is(strong,b,.num,.metric-value,.supplier-amount) {
+  display:block;
+  margin:.28rem 0 0;
+  color:var(--ink);
+  font-size:clamp(1.07rem,1.85vw,1.42rem);
+  line-height:1.15;
+  font-weight:690;
+  letter-spacing:-.02em;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+.procurement-summary > * > :is(small,.muted) {display:block;margin-top:.25rem;font-size:.8125rem}
+.procurement-summary > :is(.warning,.warn,[data-tone=warning]) {
+  border-color:var(--biz-overdue-line);
+  color:var(--biz-overdue);
+  background:var(--biz-overdue-bg);
+}
+.procurement-table {
+  font-variant-numeric:tabular-nums;
+  min-width:0;
+}
+.procurement-table th {white-space:nowrap;line-height:1.3}
+.procurement-table td {vertical-align:middle;line-height:1.42}
+.procurement-table :is(td.num,td.money,td.numeric) {
+  white-space:nowrap;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+.procurement-table :is(.supplier-label,.project-code,small){overflow-wrap:anywhere}
+.procurement-table :is(td:first-child,td:nth-child(2)) {overflow-wrap:anywhere}
+.supplier-total {font-weight:690;color:#265945;font-variant-numeric:tabular-nums}
+tr.supplier-total,tfoot .supplier-total {
+  color:#244c3b;
+  background:#e9f2e9;
+  font-weight:680;
+}
+tr.supplier-total td,tfoot .supplier-total td {
+  border-top:1px solid #c6d9c9;
+  border-bottom:1px solid #c6d9c9;
+}
+.supplier-total :is(.num,.money,.supplier-amount) {white-space:nowrap}
+@media screen {
+  table.procurement-table,.procurement-table > table {min-width:690px}
+  .procurement-table :is(th,td) {padding:.58rem .63rem}
+  .procurement-table th:first-child,.procurement-table td:first-child {min-width:165px}
+  .procurement-table td:last-child{white-space:nowrap}
+}
+
+/* I/O counting helper: four channel groups, a preview, and clear caveats. */
+dialog.io-dialog.modal,dialog.io-dialog {
+  width:min(940px,calc(100vw - 2rem));
+  max-width:calc(100vw - 2rem);
+  max-height:calc(100vh - 2rem);
+  max-height:calc(100dvh - 2rem);
+  margin:auto;
+  overflow:auto;
+  overscroll-behavior-y:contain;
+  padding:clamp(1rem,2.3vw,1.5rem);
+  color:var(--ink);
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:13px;
+  box-shadow:0 24px 70px #112c3438;
+}
+dialog.io-dialog::backdrop {background:#142a326f}
+.io-dialog:where(.modal) > :is(form,.dialog,.modal-box) {
+  width:100%;
+  max-width:none;
+  min-width:0;
+  max-height:none;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:transparent;
+}
+.io-dialog > :is(h2,h3) {margin:0 0 .65rem}
+.io-dialog .panel-head {gap:.6rem 1rem;margin-bottom:.75rem;align-items:flex-start}
+.io-dialog .panel-head > * {min-width:0;max-width:100%}
+.io-dialog p {line-height:1.48}
+.io-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.85rem;
+  align-items:start;
+  margin:.85rem 0;
+  min-width:0;
+}
+.io-grid > * {min-width:0;max-width:100%}
+.io-grid > :is(.wide,.full-span,.io-warning,.io-preview) {grid-column:1/-1}
+.io-channel,.io-channel.panel {
+  display:grid;
+  align-content:start;
+  gap:.57rem;
+  min-width:0;
+  background:#fafcf9;
+  padding:.84rem .96rem;
+  border:1px solid #dce5dc;
+  border-radius:9px;
+  box-shadow:none;
+}
+.io-grid > .io-channel {margin:0}
+.io-card-title {
+  color:#215d47;
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:.3rem .6rem;
+  margin:0 0 .15rem;
+  font-size:1.04rem;
+  font-weight:690;
+  letter-spacing:-.01em;
+  line-height:1.35;
+}
+.io-channel > .form-grid {gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr))}
+.io-channel > :is(.field,.form-grid,.muted,p){margin:0;min-width:0}
+.io-channel .field{gap:.23rem}
+.io-channel input,.io-channel select{max-width:100%;min-width:0}
+.io-channel select {text-overflow:ellipsis}
+.io-channel .field > span {font-size:.875rem}
+.io-preview {
+  min-width:0;
+  max-width:100%;
+  margin:.85rem 0;
+  padding:.9rem;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--surface);
+}
+.io-preview > :is(h3,.panel-head){margin:0 0 .55rem}
+.io-preview > .table-wrap {
+  max-width:100%;
+  overflow:auto;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+}
+.io-preview > .summary{box-shadow:none;padding:.75rem .85rem;margin:.75rem 0 0}
+.io-preview table {min-width:625px}
+.io-preview :is(th,td){padding:.55rem .6rem}
+.io-preview :is(.num,.money,.summary){font-variant-numeric:tabular-nums}
+.io-preview .summary .sum-line {font-size:.9rem}
+.io-preview .summary .grand {font-size:.98rem}
+.io-preview > table{display:table}
+.io-preview:has(> table){overflow:auto}
+.io-warning {
+  display:block;
+  margin:.7rem 0;
+  padding:.73rem .85rem;
+  color:var(--biz-overdue);
+  background:var(--biz-overdue-bg);
+  border:1px solid var(--biz-overdue-line);
+  border-left:3px solid #c29a4e;
+  border-radius:8px;
+  font-size:.9rem;
+  font-weight:500;
+  line-height:1.48;
+  overflow-wrap:anywhere;
+}
+.io-warning :is(strong,b,h3){color:inherit}
+.io-warning:is(.error,.danger,[data-tone=error],[data-kind=error]) {
+  color:var(--biz-lost);
+  background:var(--biz-lost-bg);
+  border-color:var(--biz-lost-line);
+  border-left-color:#cd877d;
+}
+.io-warning:is(.neutral,[data-tone=neutral]) {
+  color:#4f625b;
+  background:var(--biz-draft-bg);
+  border-color:var(--biz-draft-line);
+  border-left-color:#a1b5a6;
+}
+.io-warning:empty,.io-preview:empty{display:none}
+.io-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:.5rem;
+  max-width:100%;
+  padding:.75rem 0 0;
+  margin:.95rem 0 0;
+  border-top:1px solid var(--line);
+}
+.io-actions > *{min-width:0;max-width:100%}
+.io-actions .btn {white-space:normal}
+
+/* Keep common totals and controls readable on tablets and mobile. */
+@media(max-width:775px){
+  .pipeline-grid,.procurement-summary {gap:.55rem;margin-bottom:.9rem}
+  .pipeline-metric{padding:.86rem .9rem}
+  .project-filter{padding:.73rem .78rem;gap:.57rem;margin-bottom:.9rem}
+  .project-grid .project-card {padding:.9rem .95rem}
+  .project-card .actions .btn{min-height:41px}
+  .io-grid{gap:.64rem}
+  .io-channel,.io-channel.panel{padding:.73rem .82rem}
+  .io-actions{justify-content:flex-start}
+}
+@media(max-width:510px){
+  .pipeline-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pipeline-grid > :only-child {grid-column:1/-1}
+  .pipeline-metric {gap:.4rem;padding:.73rem .79rem}
+  .pipeline-metric > :is(strong,b,.metric-value,.pipeline-value) {font-size:1.26rem}
+  .pipeline-metric > small,.pipeline-metric .metric-note{font-size:.8125rem}
+  .project-filter > :is(.field,input[type=search],input[type=text],.search) {flex-basis:100%}
+  .project-filter > select{flex:1 1 7.5rem;min-width:0}
+  .project-filter > :is(.actions,.btn){margin-top:.1rem}
+  .procurement-summary {grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr))}
+  .procurement-summary > *{padding:.65rem .73rem}
+  .procurement-summary > * > :is(strong,b,.num,.metric-value,.supplier-amount) {font-size:1.1rem}
+  dialog.io-dialog.modal,dialog.io-dialog {
+    width:calc(100vw - 1rem);
+    max-width:calc(100vw - 1rem);
+    max-height:calc(100dvh - 1rem);
+    padding:.9rem .78rem;
+  }
+  .io-grid{grid-template-columns:1fr}
+  .io-channel,.io-channel.panel{padding:.72rem .8rem}
+  .io-preview{padding:.72rem .8rem}
+  .io-warning{padding:.65rem .75rem}
+  .io-dialog .btn{min-height:41px}
+}
+@media(max-width:345px){
+  .pipeline-grid,.procurement-summary {grid-template-columns:1fr}
+}
+@media print{
+  .project-filter,.io-dialog,.io-actions {display:none!important}
+  .project-stage,.project-deadline{background:#fff!important;color:#252e28!important;border-color:#a5b2a8!important}
+  .project-card,.pipeline-metric,.procurement-summary > * {
+    box-shadow:none!important;
+    background:white!important;
+  }
+  .pipeline-grid,.procurement-summary{break-inside:avoid}
+  .procurement-table,table.procurement-table,.procurement-table > table {min-width:0!important;overflow:visible}
+  .procurement-table :is(th,td){white-space:normal}
+  .procurement-table td:last-child,.procurement-table th:first-child,.procurement-table td:first-child{
+    width:auto;min-width:0!important;white-space:normal
+  }
+  .supplier-total{color:#254437!important}
+}
+/* Release QA: the search field lives inside a column flexbox, so a large
+   flex-basis would otherwise stretch the input vertically. */
+.project-filter .field > input:is([type=search],[type=text],.search){
+  flex:0 0 auto;height:42px;min-height:42px;max-height:42px;width:100%
+}
+.project-filter .field > select{height:42px;min-height:42px;width:100%}
+.project-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+dialog.modal.io-dialog[open]{width:min(920px,calc(100vw - 1.5rem));max-width:calc(100vw - 1.5rem)}
+@media(max-width:510px){.project-filter .field{flex-basis:100%}dialog.modal.io-dialog[open]{width:calc(100vw - 1rem);max-width:calc(100vw - 1rem)}}

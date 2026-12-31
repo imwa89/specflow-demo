@@ -1,0 +1,485 @@
+
+/* SpecFlow 1.3 — supplier evaluation, purchase orders, and receipts. */
+:root {
+  --po-draft:#50665a; --po-draft-bg:#f0f4ef; --po-draft-line:#d7e1d6;
+  --po-ordered:#24597e; --po-ordered-bg:#e9f2f9; --po-ordered-line:#bfdaeb;
+  --po-partial:#80510b; --po-partial-bg:#fff3d8; --po-partial-line:#ead39d;
+  --po-received:#1a6145; --po-received-bg:#e5f4e9; --po-received-line:#b2d3bb;
+  --po-cancelled:#883733; --po-cancelled-bg:#faeeec; --po-cancelled-line:#e4c3bd;
+}
+
+/* Outer workspace is a vertical flow; only the KPI group is a grid. */
+.procurement-dashboard {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:.95rem;
+  margin:.85rem 0 1.05rem;
+  min-width:0;
+  max-width:100%;
+  width:100%;
+}
+.procurement-dashboard > * {
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  margin:0;
+}
+.procurement-dashboard > :is(.purchase-note,.purchase-section,.procurement-filter,.purchase-summary) {margin:0}
+.procurement-dashboard > .purchase-section + .purchase-section {margin-top:0;padding-top:1rem}
+div.purchase-summary {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));
+  align-items:stretch;
+  gap:.68rem;
+  margin:.85rem 0 1.05rem;
+  min-width:0;
+  max-width:100%;
+}
+.procurement-dashboard > *,.purchase-summary > * {
+  min-width:0;max-width:100%;margin:0;
+}
+div.purchase-summary > :is(.metric,.panel) {
+  padding:.88rem 1rem;
+  min-width:0;
+  margin:0;
+  background:var(--surface);
+}
+.procurement-dashboard .metric-value,.purchase-summary .metric-value {
+  margin:.35rem 0 .1rem;
+  color:var(--ink);
+  font-size:clamp(1.25rem,2.1vw,1.58rem);
+  font-weight:690;
+  letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+div.purchase-summary > :not(.metric):not(.panel) {
+  padding:.7rem .83rem;
+  background:#f7faf6;
+  color:#52675a;
+  border:1px solid #dfe7de;
+  border-radius:8px;
+  font-size:.875rem;
+  line-height:1.42;
+}
+div.purchase-summary > * > :is(strong,b,.metric-value,.num) {
+  display:block;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+  font-weight:690;
+  overflow-wrap:anywhere;
+}
+div.purchase-summary > * > small{
+  display:block;
+  color:var(--muted);
+  font-size:.8125rem;
+  line-height:1.37;
+  margin-top:.15rem;
+}
+p.purchase-summary {
+  display:block;
+  padding:.62rem .73rem;
+  margin:.65rem 0;
+  background:#edf5ee;
+  color:#265640;
+  border:1px solid #d2e3d3;
+  border-radius:7px;
+  min-width:0;
+  max-width:100%;
+  font-size:.875rem;
+  font-weight:560;
+  line-height:1.45;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.procurement-filter {
+  display:flex;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:.52rem .76rem;
+  min-width:0;
+  max-width:100%;
+  margin:.7rem 0 1rem;
+  padding:.7rem .84rem;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:9px;
+  box-shadow:var(--shadow);
+}
+.procurement-filter > * {min-width:0;max-width:100%}
+.procurement-filter > .field {flex:1 1 11rem;min-width:min(100%,9rem)}
+.procurement-filter > select {
+  flex:0 1 15rem;
+  min-width:min(100%,8.6rem);
+  width:auto;
+}
+.procurement-filter > :is(.actions,.btn) {flex:0 0 auto;align-self:flex-end}
+.procurement-filter :is(.muted,small){font-size:.875rem}
+.procurement-filter > p {flex:1 1 100%;margin:0}
+.purchase-section {
+  min-width:0;
+  max-width:100%;
+  margin:1.08rem 0;
+}
+.purchase-section > :is(h2,h3){margin:0 0 .65rem}
+.purchase-section > .panel-head{
+  align-items:flex-start;
+  gap:.55rem .85rem;
+  margin-bottom:.72rem;
+}
+.purchase-section .panel-head > *{min-width:0;max-width:100%}
+.purchase-section > p.muted{margin:.25rem 0 .72rem;max-width:75ch;font-size:.875rem;line-height:1.45}
+.purchase-section + .purchase-section {border-top:1px solid var(--line);padding-top:1rem}
+.purchase-section .empty {margin:.5rem 0;text-align:left}
+
+/* Purchase order list. Each card stays complete: controls wrap, amounts don't. */
+.purchase-records {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));
+  align-items:stretch;
+  gap:.7rem;
+  margin:.75rem 0 1rem;
+  padding:0;
+  min-width:0;
+  max-width:100%;
+  list-style:none;
+}
+.purchase-records > *{min-width:0;max-width:100%}
+.purchase-records > :is(.panel,.purchase-order-card) {margin:0}
+.purchase-records > :not(.purchase-order-card) {grid-column:1/-1}
+.purchase-records > .purchase-order-card {display:flex;flex-direction:column;align-items:flex-start;gap:.32rem}
+.purchase-records > .purchase-order-card > .panel-head {width:100%;margin-bottom:.12rem}
+.purchase-records > .purchase-order-card > .btn {margin-top:auto;align-self:flex-start}
+.purchase-order-card,.purchase-order {
+  min-width:0;
+  max-width:100%;
+}
+.purchase-order-card:not(.panel),.purchase-order:not(.panel) {
+  padding:clamp(.85rem,1.5vw,1.1rem);
+  background:var(--surface);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+.purchase-order-card.panel,.purchase-order.panel{
+  padding:clamp(.9rem,1.6vw,1.12rem);
+}
+.purchase-order-card > .panel-head,.purchase-order > .panel-head {
+  align-items:flex-start;
+  gap:.52rem .9rem;
+  margin-bottom:.7rem;
+}
+.purchase-order-card > .panel-head > *,.purchase-order > .panel-head > *{min-width:0;max-width:100%}
+.purchase-order-card :is(h2,h3,h4),.purchase-order :is(h2,h3,h4){
+  overflow-wrap:anywhere;
+}
+.purchase-order-card > p.muted,.purchase-order > p.muted {
+  margin:.35rem 0;
+  font-size:.875rem;
+  line-height:1.42;
+  overflow-wrap:anywhere;
+}
+.purchase-order-card .purchase-meta,.purchase-order .purchase-meta {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.35rem .7rem;
+  color:var(--muted);
+  font-size:.875rem;
+  line-height:1.4;
+  min-width:0;
+  max-width:100%;
+}
+.purchase-meta > *{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.purchase-order-card .purchase-actions,.purchase-order .purchase-actions{margin-top:.7rem}
+.purchase-order-card .purchase-summary,.purchase-order .purchase-summary {
+  margin:.6rem 0;
+  gap:.48rem;
+}
+.purchase-order-card .purchase-summary > *,.purchase-order .purchase-summary > * {
+  box-shadow:none;
+  padding:.58rem .68rem;
+}
+.purchase-order-card .purchase-summary .metric-value,.purchase-order .purchase-summary .metric-value {
+  font-size:1.22rem;
+}
+.purchase-order-card:has(.purchase-status[data-status=partial]),
+.purchase-order:has(.purchase-status[data-status=partial]) {border-color:#e4c996}
+.purchase-status {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.27rem;
+  width:fit-content;
+  max-width:100%;
+  padding:.25rem .55rem;
+  color:var(--po-draft);
+  background:var(--po-draft-bg);
+  border:1px solid var(--po-draft-line);
+  border-radius:5px;
+  font-size:.8125rem;
+  font-weight:670;
+  line-height:1.35;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.purchase-status:is(.draft,[data-status=draft]) {
+  color:var(--po-draft);background:var(--po-draft-bg);border-color:var(--po-draft-line);
+}
+.purchase-status:is(.pending,.sent,.ordered,.requested,[data-status=pending],[data-status=sent],[data-status=ordered],[data-status=requested],[data-status=confirmed],[data-status=shipped]) {
+  color:var(--po-ordered);background:var(--po-ordered-bg);border-color:var(--po-ordered-line);
+}
+.purchase-status:is(.quoted,[data-status=quoted]) {
+  color:#1e6357;background:#e4f2ee;border-color:#bcdbd2;
+}
+.purchase-status:is(.partial,.overdue,[data-status=partial],[data-status=partially_received],[data-status=overdue]) {
+  color:var(--po-partial);background:var(--po-partial-bg);border-color:var(--po-partial-line);
+}
+.purchase-status:is(.received,.done,.completed,[data-status=received],[data-status=done],[data-status=completed],[data-status=delivered]) {
+  color:var(--po-received);background:var(--po-received-bg);border-color:var(--po-received-line);
+}
+.purchase-status:is(.cancelled,.canceled,[data-status=cancelled],[data-status=canceled],[data-status=rejected]) {
+  color:var(--po-cancelled);background:var(--po-cancelled-bg);border-color:var(--po-cancelled-line);
+}
+
+/* Partial receipt: text with unit counts complements a native progress bar. */
+.purchase-progress {
+  color:#4d6357;
+  font-size:.8125rem;
+  font-weight:550;
+  line-height:1.36;
+  font-variant-numeric:tabular-nums;
+  min-width:0;
+  max-width:100%;
+}
+.purchase-progress:not(progress) {
+  display:grid;
+  gap:.28rem;
+  align-items:center;
+  width:100%;
+}
+.purchase-progress :is(small,span,label){max-width:100%;overflow-wrap:anywhere}
+progress.purchase-progress,.purchase-progress progress {
+  appearance:none;
+  -webkit-appearance:none;
+  display:block;
+  width:100%;
+  max-width:100%;
+  height:8px;
+  border:1px solid #d4dfd4;
+  border-radius:999px;
+  overflow:hidden;
+  color:#32845d;
+  background:#e9efe9;
+}
+progress.purchase-progress::-webkit-progress-bar,.purchase-progress progress::-webkit-progress-bar {
+  background:#e9efe9;border-radius:999px;
+}
+progress.purchase-progress::-webkit-progress-value,.purchase-progress progress::-webkit-progress-value {
+  background:#32845d;border-radius:999px;
+}
+progress.purchase-progress::-moz-progress-bar,.purchase-progress progress::-moz-progress-bar {
+  background:#32845d;border-radius:999px;
+}
+.purchase-progress-track{
+  width:100%;height:8px;background:#e9efe9;border-radius:999px;
+  border:1px solid #d4dfd4;overflow:hidden;
+}
+.purchase-progress-fill{
+  display:block;height:100%;max-width:100%;background:#32845d;border-radius:999px;
+}
+.purchase-progress:is(.partial,[data-status=partial]) {color:var(--po-partial)}
+.purchase-progress:is(.received,[data-status=received]) {color:var(--po-received)}
+.purchase-progress[aria-label] {min-height:8px}
+
+/* Supplier comparisons: exact price/date strings, explicit selected rows. */
+.supplier-compare,.purchase-order-lines {
+  min-width:0;
+  max-width:100%;
+  font-variant-numeric:tabular-nums;
+}
+.supplier-compare:not(table):not(.table-wrap),.purchase-order-lines:not(table):not(.table-wrap) {
+  margin:.66rem 0;
+}
+.supplier-compare :is(th,td),.purchase-order-lines :is(th,td){
+  vertical-align:middle;
+  line-height:1.36;
+}
+.supplier-compare :is(td.num,td.money,td.numeric),
+.purchase-order-lines :is(td.num,td.money,td.numeric){
+  text-align:right;
+  white-space:nowrap;
+}
+.supplier-compare :is(.supplier-best,.best-price,.supplier-price-best) {
+  color:#176344;font-weight:680;white-space:normal;
+}
+.supplier-compare tr:is(.supplier-best,.is-best,[data-best=true]) {
+  background:#f0f8f2!important;color:var(--ink);font-weight:inherit;
+}
+.supplier-compare tr:is(.supplier-selected,.selected,.is-selected,[data-selected=true]) {
+  background:#eaf3f9!important;
+}
+.supplier-compare :is(.supplier-selected,.selected,.is-selected):not(tr) {
+  color:var(--po-ordered);
+  font-weight:650;
+}
+.supplier-compare td:first-child,.purchase-order-lines td:first-child{
+  overflow-wrap:anywhere;
+}
+.supplier-compare :is(.supplier-label,.muted,small),.purchase-order-lines :is(.supplier-label,.muted,small) {
+  overflow-wrap:anywhere;
+  line-height:1.35;
+}
+.supplier-compare .offer-pill{max-width:100%;margin:.12rem 0}
+.supplier-compare .project-code,.purchase-order-lines .project-code {color:#586c60;font-size:.8125rem;overflow-wrap:anywhere}
+.supplier-compare .btn,.purchase-order-lines .btn {padding:.37rem .58rem;min-height:34px;font-size:.875rem}
+.purchase-order-lines .purchase-progress:not(progress){min-width:100px}
+.purchase-order-lines .purchase-status{font-size:.8125rem}
+.purchase-order-lines td input[type=number] {
+  min-width:5.25rem;
+  width:auto;
+  max-width:8rem;
+  font-variant-numeric:tabular-nums;
+}
+@media screen {
+  table.supplier-compare,.supplier-compare > table,.supplier-compare .table-wrap > table {min-width:760px}
+  table.purchase-order-lines,.purchase-order-lines > table,.purchase-order-lines .table-wrap > table{min-width:690px}
+  .supplier-compare :is(th,td),.purchase-order-lines :is(th,td) {padding:.55rem .65rem}
+  .supplier-compare td:first-child{min-width:154px}
+  .purchase-order-lines td:first-child{min-width:175px}
+}
+.purchase-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:wrap;
+  gap:.45rem .58rem;
+  min-width:0;
+  max-width:100%;
+}
+.purchase-actions > *{min-width:0;max-width:100%}
+.purchase-actions .btn {white-space:normal;overflow-wrap:anywhere}
+.purchase-actions .btn.danger{border-color:#d6a9a2;color:#8f302e}
+.purchase-actions .btn.danger:hover{border-color:#ac6e67;background:#faeeec}
+.purchase-actions.end {justify-content:flex-end}
+.purchase-note {
+  padding:.69rem .82rem;
+  margin:.65rem 0;
+  color:#4a6255;
+  background:#f2f7f1;
+  border:1px solid #d9e3d8;
+  border-radius:8px;
+  min-width:0;
+  max-width:100%;
+  font-size:.875rem;
+  line-height:1.46;
+  overflow-wrap:anywhere;
+}
+.purchase-note:is(.warning,.warn,[data-tone=warning],[data-kind=warning]) {
+  color:var(--po-partial);background:var(--po-partial-bg);border-color:var(--po-partial-line);border-left:3px solid #c1984b;
+}
+.purchase-note:is(.error,.danger,[data-tone=error],[data-kind=error]) {
+  color:var(--po-cancelled);background:var(--po-cancelled-bg);border-color:var(--po-cancelled-line);border-left:3px solid #c88075;
+}
+.purchase-note:is(.success,[data-tone=success],[data-kind=success]) {
+  color:var(--po-received);background:var(--po-received-bg);border-color:var(--po-received-line);
+}
+.purchase-note:empty{display:none}
+
+/* Order creation and receipts use the same local-only native dialog. */
+dialog.purchase-dialog.modal,dialog.purchase-dialog {
+  width:min(940px,calc(100vw - 2rem));
+  max-width:calc(100vw - 2rem);
+  max-height:calc(100vh - 2rem);
+  max-height:calc(100dvh - 2rem);
+  margin:auto;
+  padding:clamp(.95rem,2.3vw,1.4rem);
+  overflow:auto;
+  overscroll-behavior-y:contain;
+  border:1px solid var(--line);
+  border-radius:13px;
+  color:var(--ink);
+  background:var(--surface);
+  box-shadow:0 24px 70px #112c3438;
+}
+dialog.purchase-dialog::backdrop{background:#142a326f}
+.purchase-dialog:where(.modal) > :is(form,.dialog,.modal-box){
+  width:100%;
+  max-width:none;
+  max-height:none;
+  min-width:0;
+  overflow:visible;
+  padding:0;
+  margin:0;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:transparent;
+}
+.purchase-dialog > :is(h2,h3){margin:0 0 .65rem}
+.purchase-dialog .panel-head {gap:.55rem .8rem;align-items:flex-start;margin:0 0 .74rem}
+.purchase-dialog .panel-head > *{min-width:0;max-width:100%}
+.purchase-dialog .form-grid{margin:.65rem 0;gap:.65rem .8rem}
+.purchase-dialog .field{gap:.3rem;min-width:0}
+.purchase-dialog .field > :is(input,textarea,select){min-width:0;max-width:100%}
+.purchase-dialog .table-wrap {
+  max-width:100%;
+  max-height:min(44vh,410px);
+  overflow:auto;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+}
+.purchase-dialog table {min-width:670px}
+.purchase-dialog th:first-child,.purchase-dialog td:first-child{min-width:156px}
+.purchase-dialog th {position:sticky;top:0;z-index:1;background:#eff4ef}
+.purchase-dialog td {font-variant-numeric:tabular-nums}
+.purchase-dialog td :is(input,select) {max-width:100%;min-width:0}
+.purchase-dialog td input[type=number] {min-width:5.2rem;max-width:8rem;width:auto}
+.purchase-dialog td input[type=checkbox] {width:1rem;height:1rem}
+.purchase-dialog > .purchase-actions,.purchase-dialog > form > :is(.purchase-actions,.actions) {
+  margin-top:.9rem;
+  padding-top:.7rem;
+  border-top:1px solid var(--line);
+  justify-content:flex-end;
+}
+.purchase-dialog p {line-height:1.46}
+
+/* Tablets and mobile: horizontal scrolling is confined to the table wrapper. */
+@media(max-width:775px){
+  .procurement-dashboard,.purchase-summary{gap:.55rem}
+  div.purchase-summary > :is(.metric,.panel){padding:.77rem .83rem}
+  .procurement-filter{padding:.68rem .75rem;gap:.5rem .65rem}
+  .purchase-records{gap:.65rem}
+  .purchase-order-card.panel,.purchase-order.panel{padding:.85rem .93rem}
+  .purchase-order-card .purchase-actions,.purchase-order .purchase-actions{gap:.42rem .5rem}
+  .purchase-actions .btn,.supplier-compare .btn,.purchase-order-lines .btn{min-height:40px}
+}
+@media(max-width:510px){
+  div.purchase-summary{grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr))}
+  .purchase-records{grid-template-columns:minmax(0,1fr)}
+  .procurement-dashboard .metric-value,.purchase-summary .metric-value{font-size:1.17rem}
+  .procurement-filter > :is(.field,select){flex-basis:100%}
+  .purchase-order-card.panel,.purchase-order.panel{padding:.76rem .8rem}
+  .purchase-order-card .panel-head,.purchase-order .panel-head{gap:.45rem .65rem}
+  .purchase-actions{justify-content:flex-start}
+  dialog.purchase-dialog.modal,dialog.purchase-dialog {
+    width:calc(100vw - 1rem);
+    max-width:calc(100vw - 1rem);
+    max-height:calc(100dvh - 1rem);
+    padding:.84rem .75rem;
+  }
+  .purchase-dialog > .purchase-actions,.purchase-dialog > form > :is(.purchase-actions,.actions){justify-content:flex-start}
+  .purchase-dialog .btn{min-height:41px}
+  .purchase-note{padding:.6rem .7rem}
+}
+@media print {
+  .procurement-filter,.purchase-actions,.purchase-dialog{display:none!important}
+  .purchase-status{background:white!important;color:#26382d!important;border-color:#a8b8ac!important}
+  .purchase-order-card,.purchase-order {box-shadow:none;background:white}
+  table.supplier-compare,.supplier-compare table,table.purchase-order-lines,.purchase-order-lines table{
+    min-width:0!important;
+  }
+  .supplier-compare :is(th,td),.purchase-order-lines :is(th,td){min-width:0!important;white-space:normal}
+}

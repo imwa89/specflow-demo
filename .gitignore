@@ -1,0 +1,8 @@
+# Local-only tooling and test output; no package installation required.
+.DS_Store
+Thumbs.db
+node_modules/
+coverage/
+*.log
+.env
+.env.*

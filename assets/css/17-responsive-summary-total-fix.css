@@ -1,0 +1,27 @@
+
+/* Summary totals remain readable in a narrow card, even within wide layouts. */
+.summary .grand {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.35rem 1rem;
+  min-width:0;
+  max-width:100%;
+  line-height:1.35;
+}
+.summary .grand > :first-child {
+  flex:1 1 8rem;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.summary .grand > :last-child {
+  flex:0 1 auto;
+  min-width:0;
+  max-width:100%;
+  margin-inline-start:auto;
+  text-align:right;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}

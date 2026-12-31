@@ -1,0 +1,469 @@
+
+/* SpecFlow pilot — cabinet assemblies, grouped quantities and BOM preview. */
+:root {
+  --asm-ink:#275643;
+  --asm-bg:#edf5ee;
+  --asm-border:#c9dccd;
+  --asm-warn:#80500c;
+  --asm-warn-bg:#fff3d8;
+  --asm-warn-border:#e7d09c;
+  --asm-error:#8f302e;
+  --asm-error-bg:#faecea;
+  --asm-error-border:#e3c2bc;
+}
+
+/* Assemblies are editable cabinet families in the current estimate. */
+.assembly-panel {
+  min-width:0;
+  max-width:100%;
+  border-color:#cddccf;
+}
+.assembly-panel:not(.panel) {
+  padding:clamp(.85rem,1.5vw,1.15rem);
+  margin:0 0 1rem;
+  background:var(--surface);
+  border:1px solid #d5e0d4;
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+.assembly-panel > .panel-head {gap:.6rem .8rem;margin-bottom:.75rem}
+.assembly-panel > :is(h2,h3) {margin:0 0 .65rem}
+.assembly-panel .panel-head p,.assembly-panel > p.muted{font-size:.875rem;line-height:1.42;max-width:72ch}
+.assembly-panel .panel-head > *{min-width:0;max-width:100%}
+.assembly-list {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+  align-items:stretch;
+  gap:.62rem;
+  margin:.72rem 0;
+  padding:0;
+  min-width:0;
+  max-width:100%;
+  list-style:none;
+}
+.assembly-list > * {min-width:0;max-width:100%;margin:0}
+.assembly-card {
+  display:flex;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:.57rem .7rem;
+  min-width:0;
+  max-width:100%;
+  padding:.74rem .82rem;
+  margin:0;
+  background:#f7faf6;
+  color:var(--ink);
+  border:1px solid #dbe5d9;
+  border-radius:8px;
+  box-shadow:none;
+  line-height:1.4;
+}
+.assembly-card > * {min-width:0;max-width:100%}
+.assembly-card > :first-child {flex:1 1 9rem}
+.assembly-card > .field:first-child {flex:1 1 10rem}
+.assembly-card > :is(h2,h3,h4,strong,b,p){overflow-wrap:anywhere}
+.assembly-card > h3,.assembly-card > strong {
+  align-self:center;
+  font-size:.975rem;
+  color:var(--asm-ink);
+  font-weight:690;
+}
+.assembly-card .field {gap:.25rem;font-size:.875rem}
+.assembly-card :is(.field > span,.field-label){font-size:.8125rem;color:#48634e}
+.assembly-card :is(input[type=text],input[type=number],select){
+  min-height:36px;
+  max-width:100%;
+}
+.assembly-card > :is(.actions,.assembly-actions){margin:0;align-items:flex-end;justify-content:flex-end}
+.assembly-card .btn {padding:.37rem .58rem;min-height:34px;font-size:.875rem}
+.assembly-card:is(.active,.selected,[data-state=active],[aria-selected=true]) {
+  background:#edf6ee;border-color:#a6c8af;
+}
+.assembly-card .assembly-count {
+  flex:0 1 auto;
+  min-width:0;
+  font-variant-numeric:tabular-nums;
+}
+.assembly-count {
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  color:var(--asm-ink);
+  font-size:.875rem;
+  font-weight:650;
+  line-height:1.42;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+input.assembly-count,.assembly-count input[type=number] {
+  display:block;
+  min-width:4.7rem;
+  width:5.7rem;
+  max-width:100%;
+  min-height:36px;
+  color:var(--ink);
+  font-size:.9375rem;
+  font-variant-numeric:tabular-nums;
+}
+label.assembly-count,.field.assembly-count {
+  display:flex;
+  align-items:flex-start;
+  flex-direction:column;
+}
+.assembly-card .assembly-count small {font-size:.8125rem;color:#577061}
+.assembly-card .muted,.assembly-card small {font-size:.8125rem;line-height:1.35;overflow-wrap:anywhere}
+
+/* Assign a BOM line to a cabinet. The existing column structure is preserved. */
+.assembly-assignment {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.32rem .45rem;
+  min-width:0;
+  max-width:100%;
+  margin-top:.32rem;
+}
+.assembly-assignment > * {min-width:0;max-width:100%}
+.assembly-assignment .assembly-select {flex:1 1 9rem}
+.assembly-assignment > :is(.assembly-count,.per-cabinet-qty){flex:0 1 5.2rem}
+.assembly-select {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.22rem .45rem;
+  color:#4c6557;
+  min-width:0;
+  max-width:100%;
+  font-size:.8125rem;
+  font-weight:620;
+  line-height:1.4;
+}
+.assembly-select > :is(label,span){flex:0 0 auto;max-width:100%;overflow-wrap:anywhere}
+select.assembly-select,.assembly-select select {
+  display:block;
+  flex:1 1 7rem;
+  min-width:0;
+  width:auto;
+  max-width:100%;
+  min-height:34px;
+  padding:.34rem 1.65rem .34rem .5rem;
+  background-color:#f6faf5;
+  border-color:#bfd2c2;
+  color:#24513e;
+  font-size:.875rem;
+  font-weight:560;
+  line-height:1.35;
+  text-overflow:ellipsis;
+}
+select.assembly-select:disabled,.assembly-select select:disabled {
+  opacity:.72;cursor:not-allowed;background-color:#f0f3ef;color:#53645c;
+}
+.estimate-table .line-name > .assembly-select,.estimate-table .line-name > select.assembly-select {
+  margin-top:.32rem;
+}
+.estimate-table .line-name select.assembly-select {
+  width:100%;
+  min-width:0;
+  max-width:none;
+}
+.estimate-table .line-name .assembly-select select {min-width:0;max-width:none}
+.estimate-table .line-name .assembly-select {width:100%;min-width:0}
+.estimate-table .line-name .assembly-assignment .assembly-select {width:auto;min-width:0}
+.estimate-table .line-name .assembly-assignment select.assembly-select {width:100%;min-width:0}
+.estimate-table .line-name .assembly-assignment :is(.per-cabinet-qty,input.assembly-count) {width:auto;max-width:5.6rem}
+.effective-qty {
+  display:inline-block;
+  max-width:100%;
+  min-width:0;
+  padding:.19rem .38rem;
+  color:var(--asm-ink);
+  background:var(--asm-bg);
+  border:1px solid var(--asm-border);
+  border-radius:5px;
+  font-size:.8125rem;
+  line-height:1.3;
+  font-weight:650;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.estimate-table td .effective-qty {
+  display:block;
+  width:fit-content;
+  max-width:100%;
+  margin-top:.32rem;
+  text-align:left;
+  color:var(--asm-ink);
+}
+.estimate-table :is(td:nth-child(2),td[data-effective-qty]) .effective-qty {white-space:normal}
+.effective-qty:is(.neutral,[data-mode=shared]){
+  color:#51645b;background:#f1f5f1;border-color:#dbe4db;
+}
+.effective-qty:is(.error,[data-state=invalid],[data-tone=error]){
+  color:var(--asm-error);background:var(--asm-error-bg);border-color:var(--asm-error-border);
+}
+@media screen {
+  .estimate-table {min-width:845px}
+  .estimate-table .line-name {min-width:286px}
+  .estimate-table td:nth-child(2) {min-width:94px}
+  .estimate-table td:nth-child(2) input[type=number] {min-width:0;width:100%;max-width:none;font-variant-numeric:tabular-nums}
+  .estimate-table td:nth-child(2) label,.estimate-table td:nth-child(2) small {font-size:.8125rem;line-height:1.35}
+  .estimate-table .row-sub input{min-width:0}
+  .estimate-table .row-sub input:last-child{text-align:left}
+  .estimate-table td[data-row-total] {font-variant-numeric:tabular-nums}
+}
+
+/* Quantity expansion overview and per-cabinet totals. No change to global totals. */
+.assembly-summary {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));
+  align-items:stretch;
+  gap:.58rem;
+  margin:.8rem 0;
+  padding:0;
+  min-width:0;
+  max-width:100%;
+}
+.assembly-summary > * {
+  min-width:0;
+  max-width:100%;
+  padding:.61rem .75rem;
+  background:#f5f9f4;
+  border:1px solid #dce5da;
+  border-radius:7px;
+  color:#50685a;
+  font-size:.875rem;
+  line-height:1.42;
+}
+.assembly-summary > :is(.metric,.panel) {margin:0;box-shadow:none;background:#fff}
+.assembly-summary > :is(.assembly-total,.metric) {border-top:2px solid #a6c6ae}
+.assembly-summary > * > :is(strong,b,.metric-value,.assembly-total,.num) {
+  display:block;
+  color:var(--ink);
+  margin-top:.25rem;
+  font-size:clamp(1rem,1.6vw,1.35rem);
+  line-height:1.2;
+  font-weight:690;
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.assembly-summary > * > :is(small,.muted) {display:block;margin-top:.18rem;font-size:.8125rem}
+.assembly-total {
+  color:var(--asm-ink);
+  font-variant-numeric:tabular-nums;
+  font-weight:680;
+  line-height:1.4;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+tr.assembly-total,tfoot .assembly-total {
+  background:#e9f2ea;
+  color:#24513d;
+}
+tr.assembly-total td,tfoot .assembly-total td {
+  border-top:1px solid #c9dbc9;
+  border-bottom:1px solid #c9dbc9;
+}
+.assembly-total :is(.num,.money) {white-space:nowrap}
+.summary .assembly-summary {
+  display:block;
+  margin:.55rem 0;
+}
+.summary .assembly-summary > * {
+  padding:.5rem 0;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  margin:0;
+}
+.summary .assembly-summary > * + *{border-top:1px solid var(--line)}
+
+/* BOM import: explicit field mapping, preview and possible row-level errors. */
+dialog.bom-dialog.modal,dialog.bom-dialog {
+  width:min(940px,calc(100vw - 2rem));
+  max-width:calc(100vw - 2rem);
+  max-height:calc(100vh - 2rem);
+  max-height:calc(100dvh - 2rem);
+  margin:auto;
+  overflow:auto;
+  overscroll-behavior-y:contain;
+  padding:clamp(1rem,2.4vw,1.5rem);
+  color:var(--ink);
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:13px;
+  box-shadow:0 24px 70px #112c3438;
+}
+dialog.bom-dialog::backdrop {background:#142a326f}
+.bom-dialog:where(.modal) > :is(form,.dialog,.modal-box) {
+  width:100%;
+  max-width:none;
+  min-width:0;
+  max-height:none;
+  overflow:visible;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:transparent;
+}
+.bom-dialog > :is(h2,h3) {margin:0 0 .65rem}
+.bom-dialog .panel-head {gap:.6rem .8rem;align-items:flex-start;margin-bottom:.75rem}
+.bom-dialog .panel-head > * {min-width:0;max-width:100%}
+.bom-dialog p{line-height:1.48}
+.bom-dialog :is(.field,.form-grid,.import-grid) {min-width:0}
+.bom-dialog .file-drop {margin:.75rem 0}
+.bom-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));
+  align-items:end;
+  gap:.68rem .8rem;
+  min-width:0;
+  margin:.75rem 0;
+}
+.bom-grid > *{min-width:0;max-width:100%}
+.bom-grid > :is(.wide,.full-span,.file-drop,.bom-preview,.bom-warning) {grid-column:1/-1}
+.bom-field {display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.bom-field > :is(label,span){font-size:.875rem;color:var(--ink);font-weight:620}
+.bom-field :is(input,select) {min-width:0;max-width:100%}
+.bom-preview {
+  min-width:0;
+  max-width:100%;
+  margin:.8rem 0;
+  padding:.85rem;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--surface);
+}
+.bom-preview > :is(h3,.panel-head){margin:0 0 .55rem}
+.bom-preview > .table-wrap {
+  max-width:100%;
+  max-height:min(41vh,390px);
+  overflow:auto;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  overscroll-behavior-y:contain;
+}
+.bom-preview:has(> table) {
+  max-height:min(45vh,430px);
+  overflow:auto;
+  overscroll-behavior-y:contain;
+}
+.bom-preview table {min-width:690px}
+.bom-preview th{
+  position:sticky;
+  top:0;
+  z-index:1;
+  background:#eff4ef;
+}
+.bom-preview :is(th,td) {padding:.54rem .62rem}
+.bom-preview :is(.num,.money,.summary) {font-variant-numeric:tabular-nums}
+.bom-preview td:first-child {max-width:20rem;overflow-wrap:anywhere}
+.bom-preview td :is(.effective-qty,.assembly-count,.assembly-total) {white-space:nowrap}
+.bom-preview .summary {box-shadow:none;padding:.75rem .85rem;margin:.75rem 0 0}
+.bom-preview tr:is(.invalid,.error,[data-state=invalid],[data-tone=error]) {
+  background:var(--asm-error-bg);color:var(--asm-error);
+}
+.bom-preview tr:is(.warning,.warn,[data-state=warning],[data-tone=warning]) {
+  background:var(--asm-warn-bg);color:var(--asm-warn);
+}
+.bom-preview tr:is(.skipped,[data-state=skipped]) {color:var(--muted);background:#f4f6f3}
+.bom-warning {
+  display:block;
+  margin:.7rem 0;
+  padding:.7rem .85rem;
+  color:var(--asm-warn);
+  background:var(--asm-warn-bg);
+  border:1px solid var(--asm-warn-border);
+  border-left:3px solid #bd944b;
+  border-radius:8px;
+  font-size:.9rem;
+  line-height:1.48;
+  font-weight:500;
+  overflow-wrap:anywhere;
+}
+.bom-warning :is(strong,b,h3) {color:inherit}
+.bom-warning:is(.error,.danger,[data-tone=error],[data-kind=error]) {
+  color:var(--asm-error);background:var(--asm-error-bg);border-color:var(--asm-error-border);border-left-color:#cc837b;
+}
+.bom-warning:is(.neutral,[data-tone=neutral]) {
+  color:#50645a;background:#f0f5f0;border-color:#d6e2d5;border-left-color:#a5bba8;
+}
+.bom-warning:is(.success,[data-tone=success]) {
+  color:var(--asm-ink);background:var(--asm-bg);border-color:var(--asm-border);border-left-color:#83b493;
+}
+.bom-warning:empty,.bom-preview:empty{display:none}
+.bom-actions {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:.5rem;
+  max-width:100%;
+  padding:.72rem 0 0;
+  margin:.9rem 0 0;
+  border-top:1px solid var(--line);
+}
+.bom-actions > *{min-width:0;max-width:100%}
+.bom-actions .btn {white-space:normal;overflow-wrap:anywhere}
+
+/* Mapping fields and validation summary supplied by the BOM controller. */
+.bom-mapping {
+  min-width:0;
+  max-width:100%;
+  margin:.72rem 0;
+  padding:.75rem .85rem;
+  background:#f6faf5;
+  border:1px solid #d5e0d4;
+  border-radius:8px;
+}
+.bom-mapping > :is(h3,.panel-head){margin:0 0 .55rem}
+.bom-mapping .bom-grid{margin:.5rem 0}
+.bom-mapping :is(input,select) {min-width:0;max-width:100%;text-overflow:ellipsis}
+.bom-status.notice{margin:.68rem 0;overflow-wrap:anywhere}
+.bom-status:is(.error,[data-kind=error],[data-tone=error]){
+  color:var(--asm-error);background:var(--asm-error-bg);border-color:var(--asm-error-border);
+}
+.bom-status:is(.warning,[data-kind=warning],[data-tone=warning]){
+  color:var(--asm-warn);background:var(--asm-warn-bg);border-color:var(--asm-warn-border);
+}
+.bom-preview.table-wrap {padding:0}
+.bom-preview.table-wrap > :is(h3,.panel-head){padding:.55rem .65rem;margin:0}
+.bom-preview.table-wrap:focus-visible {outline-offset:3px}
+/* Reduced spacing and a locally scrolling table on tablets and phones. */
+@media(max-width:775px){
+  .assembly-list{gap:.52rem}
+  .assembly-card{padding:.69rem .76rem;gap:.52rem .6rem}
+  .assembly-card .btn{min-height:39px}
+  .assembly-summary{gap:.5rem}
+  .bom-grid{gap:.58rem .68rem}
+  .bom-actions{justify-content:flex-start}
+}
+@media(max-width:510px){
+  .assembly-list{grid-template-columns:1fr}
+  .assembly-card{padding:.67rem .73rem}
+  .assembly-card > .field:first-child{flex-basis:9rem}
+  .assembly-card > :is(.actions,.assembly-actions){justify-content:flex-start}
+  .assembly-card .btn{min-height:40px}
+  .assembly-summary {grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+  .assembly-summary > *{padding:.56rem .65rem}
+  .assembly-summary > * > :is(strong,b,.metric-value,.assembly-total,.num){font-size:1.05rem}
+  dialog.bom-dialog.modal,dialog.bom-dialog {
+    width:calc(100vw - 1rem);
+    max-width:calc(100vw - 1rem);
+    max-height:calc(100dvh - 1rem);
+    padding:.85rem .75rem;
+  }
+  .bom-grid{grid-template-columns:1fr}
+  .bom-preview{padding:.7rem .75rem}
+  .bom-warning{padding:.65rem .72rem}
+  .bom-dialog .btn{min-height:41px}
+}
+@media print {
+  .assembly-panel,.assembly-assignment,.bom-dialog,.bom-warning,.bom-actions {display:none!important}
+  .estimate-table {min-width:0!important}
+  .effective-qty,.assembly-total {color:#234735!important}
+  .effective-qty {background:white!important;border-color:#a9b5ad!important}
+  .assembly-summary > *{background:white!important;box-shadow:none}
+}

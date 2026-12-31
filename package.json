@@ -1,0 +1,14 @@
+{
+  "name": "specflow-demo",
+  "version": "1.9.1",
+  "private": true,
+  "description": "Standalone static demonstration; no runtime dependencies",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node scripts/update-integrity.mjs --check && node --test tests/regression.test.mjs",
+    "integrity:check": "node scripts/update-integrity.mjs --check",
+    "integrity:update": "node scripts/update-integrity.mjs"
+  }
+}

@@ -1,0 +1,5 @@
+
+#team-open,#team-banner,#recovery-banner,#backup,#restore,#restore-file,#demo-toggle,#new-project{display:none!important}
+#demo-banner{display:flex!important;border:1px solid #d59a38;background:#fff2cc;color:#523517}#demo-banner strong{font-size:1.04rem}#demo-banner small{color:#6b4c23}#demo-banner .team-actions{align-items:center}
+[data-action="import"],[data-action="bom-import"]{opacity:.55;cursor:not-allowed}
+@media print{#demo-banner{display:none!important}.print-only::before{content:"ДЕМО · Вымышленные данные · Учебный пример";display:block;font-weight:bold;margin:0 0 12px;color:#444}}
